@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<SAHAMBURSA>
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
