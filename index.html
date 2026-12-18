@@ -1,3420 +1,890 @@
-<SAHAMBURSA>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dashboard Saham, Waktu &amp; Game</title>
-    <style>
-      /* ===================================================================
-         1. DESIGN TOKENS & RESET DASAR
-         =================================================================== */
-      :root {
-        --bg-canvas: #060a14;
-        --bg-surface: rgba(15, 23, 42, 0.88);
-        --bg-surface-elevated: rgba(30, 41, 59, 0.72);
-        --border-subtle: rgba(148, 163, 184, 0.16);
-        --border-strong: rgba(148, 163, 184, 0.3);
-        --text-primary: #f8fafc;
-        --text-secondary: #cbd5e1;
-        --text-muted: #94a3b8;
-        --accent-indigo: #6366f1;
-        --accent-cyan: #06b6d4;
-        --accent-emerald: #10b981;
-        --accent-rose: #f43f5e;
-        --accent-amber: #f59e0b;
-        --radius-card: 18px;
-        --radius-control: 12px;
-        --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        min-height: 100%;
-        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background-color: var(--bg-canvas);
-        background-image:
-          radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.2), transparent 36%),
-          radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.16), transparent 38%),
-          radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.1), transparent 45%);
-        color: var(--text-primary);
-        overflow-x: hidden;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      button,
-      input,
-      select {
-        font-family: inherit;
-      }
-
-      button {
-        cursor: pointer;
-      }
-
-      .font-mono {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .hidden {
-        display: none !important;
-      }
-
-      /* ===================================================================
-         2. LAYOUT & KOMPONEN KARTU
-         =================================================================== */
-      .app-shell {
-        width: 100%;
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-
-      @media (min-width: 768px) {
-        .app-shell {
-          padding: 20px 24px 36px;
-          gap: 20px;
-        }
-      }
-
-      .glass-card {
-        background: var(--bg-surface);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-card);
-        box-shadow: var(--shadow-card);
-        backdrop-filter: blur(12px);
-      }
-
-      .top-header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 18px;
-      }
-
-      .brand-group {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .brand-badge {
-        width: 42px;
-        height: 42px;
-        border-radius: 13px;
-        display: grid;
-        place-items: center;
-        background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
-        box-shadow: 0 8px 22px -6px rgba(99, 102, 241, 0.65);
-        flex-shrink: 0;
-      }
-
-      .brand-title {
-        margin: 0;
-        font-size: 17px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-      }
-
-      @media (min-width: 640px) {
-        .brand-title {
-          font-size: 19px;
-        }
-      }
-
-      .brand-subtitle {
-        margin: 2px 0 0;
-        font-size: 12px;
-        color: var(--text-muted);
-      }
-
-      .header-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .account-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 7px 12px;
-        border-radius: 999px;
-        background: rgba(30, 41, 59, 0.9);
-        border: 1px solid var(--border-strong);
-        font-size: 13px;
-        color: var(--text-primary);
-      }
-
-      .status-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
-        background: var(--accent-emerald);
-        box-shadow: 0 0 8px var(--accent-emerald);
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        border: 1px solid transparent;
-        border-radius: var(--radius-control);
-        padding: 9px 14px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text-primary);
-        background: var(--bg-surface-elevated);
-        transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
-      }
-
-      .btn:hover:not(:disabled) {
-        transform: translateY(-1px);
-        border-color: var(--border-strong);
-      }
-
-      .btn:active:not(:disabled) {
-        transform: translateY(0);
-      }
-
-      .btn:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-
-      .btn-primary {
-        background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
-        box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.75);
-      }
-
-      .btn-buy {
-        background: linear-gradient(135deg, #059669, #10b981);
-        color: #ffffff;
-        box-shadow: 0 8px 20px -8px rgba(16, 185, 129, 0.7);
-      }
-
-      .btn-sell {
-        background: linear-gradient(135deg, #e11d48, #f43f5e);
-        color: #ffffff;
-        box-shadow: 0 8px 20px -8px rgba(244, 63, 94, 0.65);
-      }
-
-      .btn-ghost {
-        background: rgba(15, 23, 42, 0.65);
-        border-color: var(--border-subtle);
-        color: var(--text-secondary);
-      }
-
-      .btn-sm {
-        padding: 6px 10px;
-        font-size: 12px;
-        border-radius: 10px;
-      }
-
-      /* Grid Utama: Waktu & Trading/Grafik */
-      .hero-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-
-      @media (min-width: 1024px) {
-        .hero-grid {
-          grid-template-columns: 340px 1fr;
-          gap: 20px;
-        }
-      }
-
-      .clock-card {
-        padding: 18px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-      }
-
-      .greeting-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        background: rgba(99, 102, 241, 0.16);
-        color: #a5b4fc;
-        border: 1px solid rgba(99, 102, 241, 0.35);
-      }
-
-      .clock-time {
-        font-size: 36px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        line-height: 1.08;
-        margin: 8px 0 4px;
-      }
-
-      @media (min-width: 640px) {
-        .clock-time {
-          font-size: 42px;
-        }
-      }
-
-      .clock-date {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--text-secondary);
-      }
-
-      .clock-tz {
-        font-size: 12px;
-        color: var(--text-muted);
-        margin-top: 2px;
-      }
-
-      .info-box {
-        padding: 11px 12px;
-        border-radius: 13px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid var(--border-subtle);
-      }
-
-      .welcome-user-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #ffffff;
-      }
-
-      .welcome-user-sub {
-        font-size: 12px;
-        color: var(--text-muted);
-        margin-top: 2px;
-      }
-
-      /* Panel Saham */
-      .stocks-card {
-        padding: 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-
-      .section-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .section-title {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 700;
-      }
-
-      .section-sub {
-        margin: 2px 0 0;
-        font-size: 12px;
-        color: var(--text-muted);
-      }
-
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-      }
-
-      .pill-up {
-        background: rgba(16, 185, 129, 0.15);
-        color: #6ee7b7;
-        border: 1px solid rgba(16, 185, 129, 0.35);
-      }
-
-      .pill-down {
-        background: rgba(244, 63, 94, 0.15);
-        color: #fda4af;
-        border: 1px solid rgba(244, 63, 94, 0.35);
-      }
-
-      .pill-impact {
-        background: rgba(245, 158, 11, 0.15);
-        color: #fcd34d;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-      }
-
-      .market-layout {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      @media (min-width: 820px) {
-        .market-layout {
-          grid-template-columns: 245px 1fr;
-        }
-      }
-
-      .watchlist-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .watchlist-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 10px 12px;
-        border-radius: 13px;
-        background: rgba(15, 23, 42, 0.68);
-        border: 1px solid var(--border-subtle);
-        transition: border-color 0.15s ease, background-color 0.15s ease;
-      }
-
-      .watchlist-row:hover {
-        border-color: var(--border-strong);
-      }
-
-      .watchlist-row.is-selected {
-        background: rgba(99, 102, 241, 0.16);
-        border-color: rgba(129, 140, 248, 0.65);
-      }
-
-      .chart-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 12px;
-        border-radius: 15px;
-        background: rgba(9, 14, 28, 0.85);
-        border: 1px solid var(--border-subtle);
-      }
-
-      .chart-top-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .selected-ticker-title {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 800;
-      }
-
-      .selected-ticker-price {
-        font-size: 22px;
-        font-weight: 800;
-      }
-
-      .tf-group {
-        display: inline-flex;
-        gap: 4px;
-        padding: 3px;
-        border-radius: 10px;
-        background: rgba(30, 41, 59, 0.8);
-        border: 1px solid var(--border-subtle);
-      }
-
-      .tf-btn {
-        border: none;
-        background: transparent;
-        color: var(--text-muted);
-        font-size: 11px;
-        font-weight: 700;
-        padding: 5px 8px;
-        border-radius: 7px;
-      }
-
-      .tf-btn.active {
-        background: var(--accent-indigo);
-        color: #ffffff;
-      }
-
-      .chart-canvas-wrap {
-        position: relative;
-        width: 100%;
-        height: 245px;
-        border-radius: 12px;
-        overflow: hidden;
-        background: rgba(6, 10, 20, 0.85);
-        border: 1px solid rgba(148, 163, 184, 0.12);
-      }
-
-      @media (min-width: 640px) {
-        .chart-canvas-wrap {
-          height: 275px;
-        }
-      }
-
-      canvas.full-canvas {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-
-      .chart-tooltip {
-        position: absolute;
-        pointer-events: none;
-        padding: 7px 10px;
-        border-radius: 10px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 1px solid rgba(148, 163, 184, 0.35);
-        font-size: 11px;
-        color: #f8fafc;
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
-        z-index: 5;
-        white-space: nowrap;
-      }
-
-      .chart-stats-strip {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-      }
-
-      @media (min-width: 640px) {
-        .chart-stats-strip {
-          grid-template-columns: repeat(4, 1fr);
-        }
-      }
-
-      .mini-stat {
-        padding: 8px 10px;
-        border-radius: 10px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(148, 163, 184, 0.12);
-      }
-
-      .mini-stat-label {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
-      }
-
-      .mini-stat-val {
-        font-size: 13px;
-        font-weight: 700;
-        margin-top: 2px;
-      }
-
-      /* Panel Beli/Jual & Market Impact */
-      .trade-impact-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      @media (min-width: 860px) {
-        .trade-impact-grid {
-          grid-template-columns: 1.05fr 0.95fr;
-        }
-      }
-
-      .sub-card {
-        padding: 14px;
-        border-radius: 15px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid var(--border-subtle);
-        display: flex;
-        flex-direction: column;
-        gap: 11px;
-      }
-
-      .side-toggle {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-        padding: 4px;
-        border-radius: 12px;
-        background: rgba(6, 10, 20, 0.75);
-        border: 1px solid var(--border-subtle);
-      }
-
-      .side-btn {
-        border: none;
-        border-radius: 9px;
-        padding: 8px 10px;
-        font-size: 12px;
-        font-weight: 800;
-        color: var(--text-muted);
-        background: transparent;
-      }
-
-      .side-btn.active-buy {
-        background: rgba(16, 185, 129, 0.22);
-        color: #6ee7b7;
-        border: 1px solid rgba(16, 185, 129, 0.45);
-      }
-
-      .side-btn.active-sell {
-        background: rgba(244, 63, 94, 0.22);
-        color: #fda4af;
-        border: 1px solid rgba(244, 63, 94, 0.45);
-      }
-
-      .form-row-2 {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      @media (min-width: 520px) {
-        .form-row-2 {
-          grid-template-columns: 1fr 1fr;
-        }
-      }
-
-      .field-label {
-        display: block;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--text-muted);
-        margin-bottom: 4px;
-      }
-
-      .input-control {
-        width: 100%;
-        padding: 9px 11px;
-        border-radius: 11px;
-        border: 1px solid var(--border-subtle);
-        background: rgba(6, 10, 20, 0.85);
-        color: var(--text-primary);
-        font-size: 13px;
-        outline: none;
-      }
-
-      .input-control:focus {
-        border-color: var(--accent-indigo);
-      }
-
-      .preset-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-
-      .order-summary-box {
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: rgba(6, 10, 20, 0.72);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        font-size: 12px;
-      }
-
-      .summary-line {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .validation-msg {
-        min-height: 18px;
-        font-size: 12px;
-        font-weight: 600;
-        color: #fda4af;
-      }
-
-      .impact-metrics-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-
-      .impact-box {
-        padding: 9px 10px;
-        border-radius: 11px;
-        background: rgba(6, 10, 20, 0.78);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-      }
-
-      .impact-cycle-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 8px 10px;
-        border-radius: 11px;
-        background: rgba(30, 41, 59, 0.65);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        font-size: 11px;
-      }
-
-      .impact-meter-track {
-        width: 100%;
-        height: 8px;
-        border-radius: 999px;
-        background: rgba(30, 41, 59, 0.9);
-        overflow: hidden;
-      }
-
-      .impact-meter-fill {
-        height: 100%;
-        width: 18%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e);
-        transition: width 0.25s ease;
-      }
-
-      .owner-game-panel {
-        padding: 14px;
-        border-radius: 14px;
-        background: rgba(99, 102, 241, 0.1);
-        border: 1px solid rgba(129, 140, 248, 0.42);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .owner-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        background: rgba(245, 158, 11, 0.2);
-        color: #fcd34d;
-        border: 1px solid rgba(245, 158, 11, 0.45);
-      }
-
-      /* Portofolio & Riwayat */
-      .portfolio-card {
-        padding: 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-
-      .pf-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-
-      @media (min-width: 768px) {
-        .pf-kpi-grid {
-          grid-template-columns: repeat(4, 1fr);
-        }
-      }
-
-      .pf-kpi-box {
-        padding: 12px;
-        border-radius: 13px;
-        background: rgba(15, 23, 42, 0.78);
-        border: 1px solid var(--border-subtle);
-      }
-
-      .table-wrap {
-        width: 100%;
-        overflow-x: auto;
-        border-radius: 13px;
-        border: 1px solid var(--border-subtle);
-        background: rgba(9, 14, 28, 0.75);
-      }
-
-      table.pf-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12px;
-        min-width: 540px;
-      }
-
-      table.pf-table th,
-      table.pf-table td {
-        padding: 9px 11px;
-        text-align: left;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-      }
-
-      table.pf-table th {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
-        background: rgba(15, 23, 42, 0.9);
-      }
-
-      .history-list {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        max-height: 220px;
-        overflow-y: auto;
-      }
-
-      .history-item {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 8px 11px;
-        border-radius: 11px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(148, 163, 184, 0.12);
-        font-size: 12px;
-      }
-
-      /* Mini Game Astro Dodger */
-      .game-card {
-        padding: 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-
-      .game-hud-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .hud-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .hud-pill {
-        padding: 6px 12px;
-        border-radius: 11px;
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid var(--border-subtle);
-        font-size: 12px;
-        font-weight: 700;
-      }
-
-      .game-stage-wrap {
-        position: relative;
-        width: 100%;
-        height: 310px;
-        border-radius: 15px;
-        overflow: hidden;
-        border: 1px solid var(--border-strong);
-        background: #050811;
-        touch-action: none;
-      }
-
-      @media (min-width: 640px) {
-        .game-stage-wrap {
-          height: 350px;
-        }
-      }
-
-      .game-overlay {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 20px;
-        background: rgba(5, 8, 17, 0.78);
-        backdrop-filter: blur(4px);
-        z-index: 4;
-      }
-
-      .game-overlay h3 {
-        margin: 0 0 6px;
-        font-size: 22px;
-        font-weight: 800;
-      }
-
-      .game-overlay p {
-        margin: 0 0 14px;
-        font-size: 13px;
-        color: var(--text-secondary);
-        max-width: 380px;
-      }
-
-      .touch-controls {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-
-      @media (min-width: 768px) {
-        .touch-controls {
-          max-width: 420px;
-          margin: 0 auto;
-          width: 100%;
-        }
-      }
-
-      .touch-pad-btn {
-        padding: 13px 16px;
-        border-radius: 13px;
-        border: 1px solid var(--border-strong);
-        background: rgba(30, 41, 59, 0.85);
-        color: #ffffff;
-        font-size: 14px;
-        font-weight: 700;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: manipulation;
-      }
-
-      .touch-pad-btn:active {
-        background: rgba(99, 102, 241, 0.45);
-      }
-
-      /* ===================================================================
-         3. MODAL LOGIN & BUAT AKUN BEBAS
-         =================================================================== */
-      .modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(2, 6, 23, 0.82);
-        backdrop-filter: blur(6px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        z-index: 50;
-      }
-
-      .modal-card {
-        width: 100%;
-        max-width: 440px;
-        padding: 20px;
-        border-radius: 20px;
-        background: #0f172a;
-        border: 1px solid var(--border-strong);
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-
-      .auth-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-        padding: 4px;
-        border-radius: 12px;
-        background: rgba(6, 10, 20, 0.8);
-        border: 1px solid var(--border-subtle);
-      }
-
-      .auth-tab {
-        border: none;
-        border-radius: 9px;
-        padding: 8px 10px;
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--text-muted);
-        background: transparent;
-      }
-
-      .auth-tab.active {
-        background: var(--accent-indigo);
-        color: #ffffff;
-      }
-
-      .demo-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-
-      /* ===================================================================
-         4. TOAST NOTIFIKASI (TANPA ALERT())
-         =================================================================== */
-      .toast-container {
-        position: fixed;
-        right: 16px;
-        bottom: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        z-index: 70;
-        max-width: calc(100vw - 32px);
-      }
-
-      .toast-item {
-        padding: 10px 14px;
-        border-radius: 12px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 1px solid var(--border-strong);
-        color: var(--text-primary);
-        font-size: 12px;
-        font-weight: 600;
-        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
-      }
-
-      .toast-success {
-        border-color: rgba(16, 185, 129, 0.55);
-        color: #a7f3d0;
-      }
-
-      .toast-error {
-        border-color: rgba(244, 63, 94, 0.55);
-        color: #fecdd3;
-      }
-
-      .toast-info {
-        border-color: rgba(56, 189, 248, 0.55);
-        color: #bae6fd;
-      }
-    </style>
-  </head>
-
-  <body>
-    <div class="app-shell">
-      <!-- HEADER UTAMA -->
-      <header class="glass-card top-header">
-        <div class="brand-group">
-          <div class="brand-badge" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-              <polyline points="16 7 22 7 22 13"></polyline>
-            </svg>
-          </div>
-          <div>
-            <h1 class="brand-title">Dashboard Saham, Waktu &amp; Game</h1>
-            <p class="brand-subtitle">Pantau saham naik-turun, beli/jual modal Rp 100.000, market impact &amp; main game</p>
-          </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Dashboard Saham, Waktu &amp; Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1220'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Cpolyline points='38,116 70,84 96,104 140,56' fill='none' stroke='%2322c55e' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='140' cy='56' r='10' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1220'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Cpolyline points='38,116 70,84 96,104 140,56' fill='none' stroke='%2322c55e' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='140' cy='56' r='10' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #111827;
+      --card-2: #172033;
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --up: #22c55e;
+      --down: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #13213c 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
+    .hidden { display: none !important; }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.18));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .hero-visual {
+      background: #0b1220;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .visual-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    .chip.owner {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .clock-box { text-align: right; }
+    .clock-time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .clock-sub { font-size: 12px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .stock-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stock-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .stock-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    canvas {
+      width: 100%;
+      background: #090f1c;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      display: block;
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { filter: brightness(1.08); }
+    .btn-primary { background: var(--accent-2); border-color: transparent; }
+    .btn-buy { background: #15803d; border-color: transparent; }
+    .btn-sell { background: #b91c1c; border-color: transparent; }
+    .btn-warn { background: #b45309; border-color: transparent; }
+
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 820px) {
+      .hero-banner, .grid-2 { grid-template-columns: 1fr; }
+      .clock-box { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero-banner">
+      <div>
+        <div class="visual-badges">
+          <span class="chip">Gerak Saham 2 Detik</span>
+          <span class="chip">Market Impact 5 Detik</span>
+          <span class="chip">Modal Awal Rp 100.000</span>
         </div>
-
-        <div class="header-actions">
-          <div class="account-pill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>Akun:</span>
-            <strong id="headerAccountName">Tamu</strong>
-          </div>
-          <button type="button" id="openAuthBtn" class="btn btn-primary btn-sm">Login / Buat Akun</button>
-          <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden">Keluar</button>
-        </div>
-      </header>
-
-      <!-- GRID WAKTU & SAHAM -->
-      <section class="hero-grid">
-        <!-- KARTU WAKTU HARI INI & AKUN -->
-        <aside class="glass-card clock-card">
-          <div>
-            <span class="greeting-badge" id="greetingBadge">Halo Pagi</span>
-            <div class="clock-time font-mono" id="liveClockTime">--:--:--</div>
-            <div class="clock-date" id="liveClockDate">Memuat tanggal...</div>
-            <div class="clock-tz" id="liveClockTz">Zona Waktu Lokal</div>
-          </div>
-
-          <div class="info-box">
-            <div class="welcome-user-title" id="welcomeUserTitle">Selamat datang, Tamu</div>
-            <div class="welcome-user-sub" id="welcomeUserSub">
-              Bebas login atau buat akun baru kapan saja. Saldo awal tiap akun/sesi adalah Rp 100.000.
-            </div>
-          </div>
-
-          <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <div>
-              <div class="mini-stat-label">Status Pasar Simulasi</div>
-              <div style="font-size:12px; font-weight:700; color:#6ee7b7; margin-top:2px;">Aktif • Gerak Tiap 2 Detik</div>
-            </div>
-            <span class="pill pill-up">LIVE</span>
-          </div>
-        </aside>
-
-        <!-- KARTU SAHAM, GRAFIK, BELI/JUAL & MARKET IMPACT -->
-        <main class="glass-card stocks-card">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">Pantauan &amp; Trading Saham</h2>
-              <p class="section-sub">Harga bergerak seimbang tiap 2 detik • Siklus Market Impact datang tiap 5 detik</p>
-            </div>
-            <span class="pill pill-impact font-mono" id="impactCycleBadge">Impact 5s: --</span>
-          </div>
-
-          <div class="market-layout">
-            <!-- DAFTAR SAHAM -->
-            <div class="watchlist-list" id="watchlistContainer" role="listbox" aria-label="Daftar Saham"></div>
-
-            <!-- GRAFIK SAHAM INTERAKTIF -->
-            <div class="chart-panel">
-              <div class="chart-top-bar">
-                <div>
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <h3 class="selected-ticker-title font-mono" id="selectedStockTitle">BBCA</h3>
-                    <span class="pill pill-up font-mono" id="selectedStockDeltaPill">+0.00%</span>
-                  </div>
-                  <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-top:4px;">
-                    <span class="selected-ticker-price font-mono" id="selectedStockPrice">Rp 1.850</span>
-                    <span style="font-size:12px; color:var(--text-muted);" id="selectedStockName">Bank Central Asia</span>
-                  </div>
-                </div>
-
-                <div class="tf-group" role="group" aria-label="Rentang Grafik">
-                  <button type="button" class="tf-btn active" data-tf="LIVE">LIVE</button>
-                  <button type="button" class="tf-btn" data-tf="1D">1D</button>
-                  <button type="button" class="tf-btn" data-tf="1W">1W</button>
-                  <button type="button" class="tf-btn" data-tf="1M">1M</button>
-                </div>
-              </div>
-
-              <div class="chart-canvas-wrap" id="stockChartWrap">
-                <canvas id="stockChartCanvas" class="full-canvas"></canvas>
-                <div id="stockChartTooltip" class="chart-tooltip hidden"></div>
-              </div>
-
-              <div class="chart-stats-strip">
-                <div class="mini-stat">
-                  <div class="mini-stat-label">Acuan Awal</div>
-                  <div class="mini-stat-val font-mono" id="statOpenPrice">Rp 1.850</div>
-                </div>
-                <div class="mini-stat">
-                  <div class="mini-stat-label">Tertinggi</div>
-                  <div class="mini-stat-val font-mono" style="color:#6ee7b7;" id="statHighPrice">Rp 1.850</div>
-                </div>
-                <div class="mini-stat">
-                  <div class="mini-stat-label">Terendah</div>
-                  <div class="mini-stat-val font-mono" style="color:#fda4af;" id="statLowPrice">Rp 1.850</div>
-                </div>
-                <div class="mini-stat">
-                  <div class="mini-stat-label">Likuiditas / Lot</div>
-                  <div class="mini-stat-val font-mono" style="color:#67e8f9;" id="statLiquidity">12.000 lbr</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- PANEL BELI / JUAL & MARKET IMPACT -->
-          <div class="trade-impact-grid">
-            <!-- BELI & JUAL SAHAM -->
-            <div class="sub-card">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <strong style="font-size:14px;">Eksekusi Beli / Jual Saham</strong>
-                <span class="font-mono" style="font-size:12px; color:#6ee7b7;" id="tradeCashHint">Kas: Rp 100.000</span>
-              </div>
-
-              <div class="side-toggle" role="group" aria-label="Mode Transaksi">
-                <button type="button" id="sideBuyBtn" class="side-btn active-buy">BELI SAHAM</button>
-                <button type="button" id="sideSellBtn" class="side-btn">JUAL SAHAM</button>
-              </div>
-
-              <div class="form-row-2">
-                <div>
-                  <label for="tradeStockSelect" class="field-label">Pilih Saham</label>
-                  <select id="tradeStockSelect" class="input-control font-mono"></select>
-                </div>
-                <div>
-                  <label for="tradeQtyInput" class="field-label">Jumlah Lembar</label>
-                  <input type="number" id="tradeQtyInput" class="input-control font-mono" min="1" step="1" value="5" />
-                </div>
-              </div>
-
-              <div class="preset-row">
-                <button type="button" class="btn btn-ghost btn-sm font-mono" data-preset="25">25%</button>
-                <button type="button" class="btn btn-ghost btn-sm font-mono" data-preset="50">50%</button>
-                <button type="button" class="btn btn-ghost btn-sm font-mono" data-preset="MAX">MAX / SEMUA</button>
-              </div>
-
-              <div class="order-summary-box">
-                <div class="summary-line">
-                  <span style="color:var(--text-muted);">Harga Saat Ini</span>
-                  <span class="font-mono" id="orderUnitPrice">Rp 1.850</span>
-                </div>
-                <div class="summary-line">
-                  <span style="color:var(--text-muted);">Estimasi Total Order</span>
-                  <strong class="font-mono" id="orderTotalAmount">Rp 9.250</strong>
-                </div>
-                <div class="summary-line">
-                  <span style="color:var(--text-muted);" id="orderAfterLabel">Estimasi Sisa Kas</span>
-                  <span class="font-mono" id="orderAfterValue">Rp 90.750</span>
-                </div>
-              </div>
-
-              <div id="tradeValidationMsg" class="validation-msg"></div>
-
-              <button type="button" id="executeTradeBtn" class="btn btn-buy" style="width:100%;">
-                Beli Saham Sekarang
-              </button>
-            </div>
-
-            <!-- ANALISIS MARKET IMPACT (SIKLUS TIAP 5 DETIK) -->
-            <div class="sub-card">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <strong style="font-size:14px;">Market Impact (Tiap 5 Detik)</strong>
-                <span class="pill pill-impact font-mono" id="impactLevelBadge">SEIMBANG</span>
-              </div>
-
-              <div class="impact-cycle-bar">
-                <span style="color:var(--text-secondary);" id="impactCycleStatus">Siklus Impact 5 Detik: --</span>
-                <span class="font-mono" style="color:#fcd34d;" id="impactCycleTimer">5.0s</span>
-              </div>
-
-              <p style="margin:0; font-size:12px; color:var(--text-secondary); line-height:1.5;" id="impactExplanationText">
-                Menghitung dampak pasar terhadap likuiditas dan harga saham...
-              </p>
-
-              <div class="impact-metrics-grid">
-                <div class="impact-box">
-                  <div class="mini-stat-label">Porsi Likuiditas</div>
-                  <div class="mini-stat-val font-mono" style="color:#bae6fd;" id="impactShareVal">0.04%</div>
-                </div>
-                <div class="impact-box">
-                  <div class="mini-stat-label">Estimasi Impact</div>
-                  <div class="mini-stat-val font-mono" id="impactSlippageVal">+1.60%</div>
-                </div>
-                <div class="impact-box">
-                  <div class="mini-stat-label">Harga Sebelum</div>
-                  <div class="mini-stat-val font-mono" id="impactBeforePrice">Rp 1.850</div>
-                </div>
-                <div class="impact-box">
-                  <div class="mini-stat-label">Harga Sesudah Impact</div>
-                  <div class="mini-stat-val font-mono" id="impactAfterPrice">Rp 1.880</div>
-                </div>
-              </div>
-
-              <div class="impact-meter-track" aria-hidden="true">
-                <div class="impact-meter-fill" id="impactMeterBar"></div>
-              </div>
-            </div>
-          </div>
-        </main>
-      </section>
-
-      <!-- PORTOFOLIO & RIWAYAT TRANSAKSI -->
-      <section class="glass-card portfolio-card">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Portofolio &amp; Riwayat Transaksi</h2>
-            <p class="section-sub">Saldo awal Rp 100.000 • Posisi kepemilikan, untung/rugi (P&amp;L), dan catatan order</p>
-          </div>
-          <button type="button" id="resetPortfolioBtn" class="btn btn-ghost btn-sm">Reset Saldo Rp 100.000</button>
-        </div>
-
-        <div class="pf-kpi-grid">
-          <div class="pf-kpi-box">
-            <div class="mini-stat-label">Kas Tersedia</div>
-            <div class="mini-stat-val font-mono" style="color:#6ee7b7; font-size:15px;" id="pfCashValue">Rp 100.000</div>
-          </div>
-          <div class="pf-kpi-box">
-            <div class="mini-stat-label">Nilai Saham</div>
-            <div class="mini-stat-val font-mono" style="color:#bae6fd; font-size:15px;" id="pfHoldingsValue">Rp 0</div>
-          </div>
-          <div class="pf-kpi-box">
-            <div class="mini-stat-label">Kekayaan Bersih</div>
-            <div class="mini-stat-val font-mono" style="color:#ffffff; font-size:15px;" id="pfNetWorthValue">Rp 100.000</div>
-          </div>
-          <div class="pf-kpi-box">
-            <div class="mini-stat-label">Total P&amp;L</div>
-            <div class="mini-stat-val font-mono" style="font-size:15px;" id="pfTotalPnlValue">Rp 0 (0.00%)</div>
-          </div>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:12px;">
-          <span class="font-mono" id="pfRealizedPnl">Realized P&amp;L: Rp 0</span>
-          <span class="font-mono" id="pfUnrealizedPnl">Unrealized P&amp;L: Rp 0</span>
-        </div>
-
-        <div class="table-wrap">
-          <table class="pf-table">
-            <thead>
-              <tr>
-                <th>Saham</th>
-                <th>Lembar</th>
-                <th>Rata-Rata Beli</th>
-                <th>Harga Kini</th>
-                <th>Nilai Posisi</th>
-                <th>P&amp;L Posisi</th>
-              </tr>
-            </thead>
-            <tbody id="portfolioTableBody">
-              <tr>
-                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:14px;">
-                  Belum ada posisi saham. Gunakan panel Beli Saham di atas untuk mulai trading.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div>
-          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:7px;">Riwayat Transaksi Terbaru</div>
-          <div class="history-list" id="tradeHistoryList">
-            <div style="font-size:12px; color:var(--text-muted);">Belum ada riwayat transaksi.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- MINI GAME ASTRO DODGER -->
-      <section class="glass-card game-card">
-        <div class="game-hud-bar">
-          <div>
-            <h2 class="section-title">Mini Game: Astro Dodger</h2>
-            <p class="section-sub">Hindari meteor merah dan tangkap bintang energi (+15 poin)</p>
-          </div>
-
-          <div class="hud-pills">
-            <div class="hud-pill font-mono">Skor: <span id="gameScoreValue">0</span></div>
-            <div class="hud-pill font-mono">Nyawa: <span id="gameLivesValue">3</span></div>
-            <div class="hud-pill font-mono" style="color:#fcd34d;">High Score: <span id="gameHighScoreValue">0</span></div>
-            <button type="button" id="gamePauseBtn" class="btn btn-ghost btn-sm" disabled>Jeda</button>
-            <button type="button" id="gameRestartBtn" class="btn btn-primary btn-sm">Mulai Ulang</button>
-          </div>
-        </div>
-
-        <div class="game-stage-wrap" id="gameStageWrap">
-          <canvas id="astroGameCanvas" class="full-canvas"></canvas>
-          <div class="game-overlay" id="gameOverlay">
-            <h3 id="gameOverlayTitle">Astro Dodger</h3>
-            <p id="gameOverlayDesc">Hindari meteor merah &amp; kumpulkan bintang energi (+15 poin).</p>
-            <button type="button" id="gameOverlayActionBtn" class="btn btn-primary">Mulai Main</button>
-          </div>
-        </div>
-
-        <div class="touch-controls">
-          <button type="button" id="touchLeftBtn" class="touch-pad-btn" aria-label="Gerak Kiri">◀ Kiri</button>
-          <button type="button" id="touchRightBtn" class="touch-pad-btn" aria-label="Gerak Kanan">Kanan ▶</button>
-        </div>
-
-        <!-- PANEL AKUN OWNER DI GAME UNTUK MENGUBAH SAHAM -->
-        <!-- PANEL AKUN OWNER DI GAME UNTUK MENGUBAH SAHAM (KHUSUS AKUN OWNER) -->
-        <div class="owner-game-panel hidden" id="ownerGameStockPanel">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="owner-badge">Akun Owner Game</span>
-              <strong style="font-size:13px;">Kontrol Saham Khusus Owner</strong>
-            </div>
-          </div>
-
-          <p style="margin:0; font-size:12px; color:var(--text-secondary);" id="ownerStatusNote">
-            Mode <strong>Owner</strong> aktif: ubah harga saham pilihan atau dorong arah pergerakan langsung.
-          </p>
-
-          <div id="ownerStockControls" style="display:flex; flex-direction:column; gap:10px;">
-            <div class="form-row-2">
-              <div>
-                <label for="ownerStockSelect" class="field-label">Pilih Saham</label>
-                <select id="ownerStockSelect" class="input-control font-mono"></select>
-              </div>
-              <div>
-                <label for="ownerNewPriceInput" class="field-label">Harga Baru (Rp)</label>
-                <input type="number" id="ownerNewPriceInput" class="input-control font-mono" min="50" step="10" />
-              </div>
-            </div>
-
-            <div class="preset-row">
-              <button type="button" id="ownerApplyPriceBtn" class="btn btn-primary btn-sm">Simpan Harga Saham</button>
-              <button type="button" id="ownerPushUpBtn" class="btn btn-buy btn-sm">Dorong Naik (+2.0%)</button>
-              <button type="button" id="ownerPushDownBtn" class="btn btn-sell btn-sm">Dorong Turun (-2.0%)</button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- MODAL LOGIN & BUAT AKUN BEBAS -->
-    <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-      <div class="modal-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <h2 id="authModalTitle" style="margin:0; font-size:18px; font-weight:800;">Akun Bebas Masuk &amp; Daftar</h2>
-          <button type="button" id="closeAuthModalBtn" class="btn btn-ghost btn-sm">Tutup</button>
-        </div>
-
-        <p style="margin:0; font-size:12px; color:var(--text-muted); line-height:1.45;">
-          Bebas pakai username &amp; password apa saja. Akun baru otomatis mendapat saldo awal <strong>Rp 100.000</strong>.
+        <h1 style="margin-top: 10px; font-size: 24px;">Bursa Simulasi &amp; Astro Dodger</h1>
+        <p class="muted" style="margin-top: 6px;">
+          Pergerakan saham tersinkronisasi merata tiap 2 detik, siklus dampak pasar tiap 5 detik, portofolio real-time, dan mini game terintegrasi.
         </p>
-
-        <div class="auth-tabs" role="tablist">
-          <button type="button" id="tabLoginBtn" class="auth-tab active" role="tab" aria-selected="true">Masuk Akun</button>
-          <button type="button" id="tabRegisterBtn" class="auth-tab" role="tab" aria-selected="false">Buat Akun Baru</button>
+      </div>
+      <div class="hero-visual">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px;">Status Pasar Bersama</strong>
+          <span id="impactBadge" class="chip">Impact: +0.0%</span>
         </div>
-
-        <form id="authForm" style="display:flex; flex-direction:column; gap:10px;">
-          <div>
-            <label for="authUsernameInput" class="field-label">Username</label>
-            <input type="text" id="authUsernameInput" class="input-control" placeholder="Contoh: raka_trader" autocomplete="username" />
-          </div>
-          <div>
-            <label for="authPasswordInput" class="field-label">Password</label>
-            <input type="password" id="authPasswordInput" class="input-control" placeholder="Password bebas" autocomplete="current-password" />
-          </div>
-          <div id="authErrorMsg" class="validation-msg"></div>
-          <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width:100%;">Masuk Sekarang</button>
-        </form>
-
-        <div>
-          <div class="field-label">Masuk Cepat Akun Demo:</div>
-          <div class="demo-row">
-            <button type="button" class="btn btn-ghost btn-sm" data-demo-user="zeton">Owner (zeton)</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-demo-user="Raka">Raka</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-demo-user="Nadia">Nadia</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-demo-user="Bima">Bima</button>
-          </div>
-          <p class="font-mono" style="margin:8px 0 0; font-size:11px; color:var(--text-secondary); line-height:1.5;">
-            Username &amp; Password siap pakai: Owner = <strong>zeton</strong> / <strong>kingtelkomsel</strong> • Demo = <strong>Raka</strong>, <strong>Nadia</strong>, <strong>Bima</strong> / <strong>demo123</strong> (atau ketik username &amp; password bebas).
-          </p>
+        <div class="muted" id="impactTimerText">Siklus berikutnya dalam 5 detik</div>
+        <div class="row">
+          <button type="button" class="btn-primary" onclick="openAuthModal()">Masuk / Buat Akun</button>
+          <button type="button" onclick="quickLogin('Tamu')">Masuk Tamu</button>
         </div>
       </div>
+    </section>
+
+    <header class="topbar">
+      <div>
+        <div id="greetingText" style="font-weight: 700;">Halo, Tamu</div>
+        <div class="muted" id="activeUserSub">Akun aktif: Tamu (Data tersimpan lokal)</div>
+      </div>
+      <div class="clock-box">
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-sub" id="clockDate">Memuat tanggal...</div>
+      </div>
+    </header>
+
+    <section class="card hidden" id="authCard">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="card-title">Masuk atau Buat Akun</div>
+        <button type="button" onclick="closeAuthModal()">Tutup</button>
+      </div>
+      <div class="row">
+        <input type="text" id="authUsername" placeholder="Username" />
+        <input type="password" id="authPassword" placeholder="Password" />
+        <button type="button" class="btn-primary" onclick="handleAuthSubmit()">Masuk / Daftar</button>
+      </div>
+      <div class="row">
+        <button type="button" onclick="quickLogin('Raka')">Akun Demo: Raka</button>
+        <button type="button" onclick="quickLogin('Nadia')">Akun Demo: Nadia</button>
+        <button type="button" class="btn-warn" onclick="quickOwnerLogin()">Owner (zeton)</button>
+      </div>
+      <div class="muted">
+        Gunakan username &amp; password bebas untuk membuat akun baru, atau masuk ke akun Owner khusus.
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="card-title">Ringkasan Portofolio</div>
+        <button type="button" onclick="resetAccountBalance()">Reset Saldo (Rp 100.000)</button>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Kas Tersedia</div>
+          <div class="stat-val" id="statCash">Rp 100.000</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Nilai Saham</div>
+          <div class="stat-val" id="statHoldings">Rp 0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total Kekayaan</div>
+          <div class="stat-val" id="statNetWorth">Rp 100.000</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Keuntungan / Kerugian</div>
+          <div class="stat-val" id="statPnl">Rp 0 (0.00%)</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="stock-tabs" id="stockTabs"></div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div class="card-title" id="selectedStockTitle">BBCA</div>
+            <div class="muted" id="selectedStockSub">Bank Central Asia</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:20px; font-weight:700;" id="selectedStockPrice">Rp 0</div>
+            <div id="selectedStockChange" class="muted">0.00%</div>
+          </div>
+        </div>
+        <canvas id="stockChart" height="220"></canvas>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Eksekusi Order Saham</div>
+        <div class="muted">Harga otomatis memperhitungkan siklus Market Impact aktif.</div>
+        <label class="muted" for="orderQty">Jumlah Lot / Unit</label>
+        <input type="number" id="orderQty" min="1" value="1" />
+        <div class="muted" id="orderEstimate">Estimasi biaya: Rp 0</div>
+        <div class="row">
+          <button type="button" class="btn-buy" onclick="executeTrade('BUY')">Beli Saham</button>
+          <button type="button" class="btn-sell" onclick="executeTrade('SELL')">Jual Saham</button>
+        </div>
+        <div class="card-title" style="margin-top:8px;">Posisi Dimiliki</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Emiten</th>
+              <th>Unit</th>
+              <th>Rata-rata</th>
+              <th>Nilai</th>
+            </tr>
+          </thead>
+          <tbody id="positionsBody">
+            <tr><td colspan="4" class="muted">Belum ada saham dimiliki</td></tr>
+          </tbody>
+        </table>
+      </section>
     </div>
 
-    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-title">Riwayat Transaksi</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Aksi</th>
+              <th>Emiten</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="4" class="muted">Belum ada transaksi</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-    <script>
-      /* ===================================================================
-         KONSTANTA & DATA AWAL SAHAM
-         =================================================================== */
-      const INITIAL_CASH = 100000;
-      const STORAGE_KEYS = {
-        USERS: 'dash_saham_game_users_v1',
-        CURRENT_USER: 'dash_saham_game_current_user_v1',
-        GUEST_PF: 'dash_saham_game_guest_pf_v1',
-        GUEST_HS: 'dash_saham_game_guest_hs_v1',
-        STOCKS: 'dash_saham_game_stocks_v1',
-        SHARED_MARKET: 'dash_saham_game_shared_market_v1',
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="card-title">Mini Game: Astro Dodger</div>
+          <div class="muted" id="gameScoreLabel">Skor: 0 | Best: 0</div>
+        </div>
+        <canvas id="gameCanvas" height="230"></canvas>
+        <div class="row">
+          <button type="button" class="btn-primary" onclick="startAstroGame()">Mulai / Ulang</button>
+          <button type="button" onclick="togglePauseAstroGame()">Jeda / Lanjut</button>
+          <button type="button" onmousedown="moveAstroDir(-1)" onmouseup="moveAstroDir(0)" ontouchstart="moveAstroDir(-1)" ontouchend="moveAstroDir(0)">Kiri</button>
+          <button type="button" onmousedown="moveAstroDir(1)" onmouseup="moveAstroDir(0)" ontouchstart="moveAstroDir(1)" ontouchend="moveAstroDir(0)">Kanan</button>
+        </div>
+
+        <div id="ownerControlBox" class="hidden" style="margin-top:8px; padding:12px; border-radius:12px; border:1px solid rgba(245,158,11,0.45); background:rgba(245,158,11,0.08); display:grid; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:#fde68a;">Kontrol Saham Owner (zeton)</strong>
+            <span class="chip owner">Mode Owner Aktif</span>
+          </div>
+          <div class="row">
+            <select id="ownerStockSelect"></select>
+            <input type="number" id="ownerPriceInput" min="100" step="50" placeholder="Harga baru (Rp)" />
+            <button type="button" class="btn-warn" onclick="applyOwnerStockPrice()">Set Harga</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-buy" onclick="nudgeOwnerMarket(0.02)">Dorong Naik (+2%)</button>
+            <button type="button" class="btn-sell" onclick="nudgeOwnerMarket(-0.02)">Dorong Turun (-2%)</button>
+            <button type="button" onclick="clearOwnerOverride()">Lepas Kunci Arah</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const INITIAL_CASH = 100000;
+    const OWNER_USERNAME = "zeton";
+    const OWNER_PASSWORD = "kingtelkomsel";
+    const STORAGE_KEY = "bursa_simulasi_state_v1";
+
+    const MARKET_IMPACT_CYCLE = [
+      { label: "Arus Beli Stabil", factor: 0.012 },
+      { label: "Konsolidasi Wajar", factor: -0.009 },
+      { label: "Akumulasi Bertahap", factor: 0.015 },
+      { label: "Aksi Ambil Untung", factor: -0.011 }
+    ];
+
+    const DEFAULT_STOCKS = [
+      { symbol: "BBCA", name: "Bank Central Asia", price: 9800, open: 9800, history: [9740, 9780, 9760, 9810, 9790, 9800] },
+      { symbol: "TLKM", name: "Telkom Indonesia", price: 3200, open: 3200, history: [3220, 3190, 3210, 3185, 3205, 3200] },
+      { symbol: "GOTO", name: "GoTo Gojek Tokopedia", price: 1200, open: 1200, history: [1180, 1210, 1195, 1205, 1190, 1200] },
+      { symbol: "AAPL", name: "Apple Inc.", price: 14500, open: 14500, history: [14420, 14480, 14450, 14510, 14470, 14500] },
+      { symbol: "NVDA", name: "NVIDIA Corp.", price: 18200, open: 18200, history: [18100, 18250, 18150, 18280, 18170, 18200] }
+    ];
+
+    function createDefaultAccount(username) {
+      return {
+        username,
+        cash: INITIAL_CASH,
+        positions: {},
+        history: [],
+        bestScore: 0
       };
+    }
 
-      const MARKET_IMPACT_CYCLE = [
-        { label: 'NAIK +1.6%', pct: 1.6, level: 'SEIMBANG NAIK', meter: 42 },
-        { label: 'TURUN -1.5%', pct: -1.5, level: 'SEIMBANG TURUN', meter: 38 },
-        { label: 'NAIK +1.8%', pct: 1.8, level: 'SEIMBANG NAIK', meter: 48 },
-        { label: 'TURUN -1.7%', pct: -1.7, level: 'SEIMBANG TURUN', meter: 45 },
-        { label: 'NAIK +1.4%', pct: 1.4, level: 'SEIMBANG NAIK', meter: 36 },
-        { label: 'TURUN -1.4%', pct: -1.4, level: 'SEIMBANG TURUN', meter: 36 },
-      ];
-
-      function createDefaultStocks() {
-        return [
-          {
-            ticker: 'BBCA',
-            name: 'Bank Central Asia',
-            market: 'IDX',
-            price: 1850,
-            openPrice: 1850,
-            high: 1890,
-            low: 1810,
-            liquidity: 12000,
-            lastDelta: 0,
-            history: [1840, 1855, 1835, 1865, 1850, 1870, 1845, 1860, 1850],
-          },
-          {
-            ticker: 'TLKM',
-            name: 'Telkom Indonesia',
-            market: 'IDX',
-            price: 1420,
-            openPrice: 1420,
-            high: 1460,
-            low: 1385,
-            liquidity: 15000,
-            lastDelta: 0,
-            history: [1410, 1425, 1405, 1435, 1415, 1440, 1410, 1428, 1420],
-          },
-          {
-            ticker: 'GOTO',
-            name: 'GoTo Gojek Tokopedia',
-            market: 'IDX',
-            price: 940,
-            openPrice: 940,
-            high: 980,
-            low: 905,
-            liquidity: 22000,
-            lastDelta: 0,
-            history: [930, 950, 920, 955, 935, 960, 925, 945, 940],
-          },
-          {
-            ticker: 'AAPL',
-            name: 'Apple Inc.',
-            market: 'US',
-            price: 2450,
-            openPrice: 2450,
-            high: 2510,
-            low: 2400,
-            liquidity: 9500,
-            lastDelta: 0,
-            history: [2430, 2460, 2440, 2480, 2455, 2475, 2435, 2465, 2450],
-          },
-          {
-            ticker: 'NVDA',
-            name: 'NVIDIA Corp.',
-            market: 'US',
-            price: 2980,
-            openPrice: 2980,
-            high: 3050,
-            low: 2910,
-            liquidity: 8500,
-            lastDelta: 0,
-            history: [2950, 2995, 2960, 3015, 2975, 3005, 2955, 2990, 2980],
-          },
-        ];
-      }
-
-      function isOwnerAccountActive() {
-        return String(appState.currentUser || '').toLowerCase() === 'zeton';
-      }
-
-      function createDefaultSharedMarket() {
-        return {
-          mode: 'fair_sync', // 'fair_sync' | 'owner_bias'
-          ownerBiasPct: 0, // persentase arah bersama yang diatur owner (misal +2.5 atau -2.0)
-          anchorEpoch: 1735689600000,
-          lastStepSlot: -1,
-          lastImpactSlot: -1,
-          updatedAt: Date.now(),
-        };
-      }
-
-      function deterministicUnit(seedStr) {
-        let h = 2166136261;
-        for (let i = 0; i < seedStr.length; i += 1) {
-          h ^= seedStr.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return ((h >>> 0) % 10000) / 10000; // 0.0000 .. 0.9999
-      }
-
-      function computeFairSharedMovePct(stepSlot, impactIndex, sharedMarket) {
-        const cycle = MARKET_IMPACT_CYCLE[impactIndex % MARKET_IMPACT_CYCLE.length];
-        if (sharedMarket && sharedMarket.mode === 'owner_bias') {
-          const biasPct = Math.max(-6, Math.min(6, Number(sharedMarket.ownerBiasPct) || 0));
-          const microWave = (deterministicUnit(`owner_wave_${stepSlot}`) - 0.5) * 0.6;
-          return Math.max(-6, Math.min(6, biasPct + microWave));
-        }
-
-        // Pergerakan adil & seragam untuk semua orang berdasarkan slot waktu 2 detik yang sama
-        const u = deterministicUnit(`fair_market_step_${stepSlot}`);
-        const wave = Math.sin(stepSlot * 0.65) * 0.65;
-        const cyclePull = cycle.pct * 0.22;
-        const rawPct = cyclePull + wave + (u - 0.5) * 1.4;
-        return Math.max(-1.85, Math.min(1.85, rawPct));
-      }
-
-      function syncFairMarketByClock(forceRender = false) {
-        const nowMs = Date.now();
-        const storedShared = safeReadStorage(STORAGE_KEYS.SHARED_MARKET, null);
-        const shared =
-          storedShared && typeof storedShared === 'object'
-            ? { ...createDefaultSharedMarket(), ...storedShared }
-            : createDefaultSharedMarket();
-
-        const stepSlot = Math.floor((nowMs - shared.anchorEpoch) / 2000);
-        const impactSlot = Math.floor((nowMs - shared.anchorEpoch) / 5000);
-        let changed = false;
-
-        if (shared.lastStepSlot < 0) {
-          shared.lastStepSlot = stepSlot;
-          shared.lastImpactSlot = impactSlot;
-          appState.impactCycleIndex = Math.abs(impactSlot) % MARKET_IMPACT_CYCLE.length;
-          appState.lastImpactCycleAt = shared.anchorEpoch + impactSlot * 5000;
-          changed = true;
-        } else {
-          if (impactSlot !== shared.lastImpactSlot) {
-            shared.lastImpactSlot = impactSlot;
-            appState.impactCycleIndex = Math.abs(impactSlot) % MARKET_IMPACT_CYCLE.length;
-            appState.lastImpactCycleAt = shared.anchorEpoch + impactSlot * 5000;
-            changed = true;
-          }
-
-          if (stepSlot > shared.lastStepSlot) {
-            const stepsToCatchUp = Math.min(15, stepSlot - shared.lastStepSlot);
-            for (let s = 1; s <= stepsToCatchUp; s += 1) {
-              const slotNum = shared.lastStepSlot + s;
-              const cIdx = Math.abs(Math.floor((shared.anchorEpoch + slotNum * 2000 - shared.anchorEpoch) / 5000)) % MARKET_IMPACT_CYCLE.length;
-              const movePct = computeFairSharedMovePct(slotNum, cIdx, shared);
-
-              appState.stocks.forEach((st) => {
-                const prevPrice = st.price;
-                const nextPrice = Math.max(100, Math.round(prevPrice * (1 + movePct / 100)));
-                st.lastDelta = nextPrice - prevPrice;
-                st.price = nextPrice;
-                if (st.price > st.high) st.high = st.price;
-                if (st.price < st.low) st.low = st.price;
-                st.history.push(st.price);
-                if (st.history.length > 28) st.history.shift();
-              });
-            }
-            shared.lastStepSlot = stepSlot;
-            changed = true;
-          }
-        }
-
-        appState.sharedMarket = shared;
-        if (changed) {
-          safeWriteStorage(STORAGE_KEYS.SHARED_MARKET, shared);
-          safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
-        }
-
-        if (changed || forceRender) {
-          renderWatchlist();
-          renderStockChart();
-          renderTradeAndImpactPanel();
-          renderPortfolioAndHistory();
-          syncOwnerGameControls();
-        }
-      }
-
-      function setOwnerSharedBias(biasPct) {
-        if (!isOwnerAccountActive()) {
-          showToast('Hanya akun owner (zeton) yang bisa mengatur saham bersama.', 'error');
-          return;
-        }
-        const nowMs = Date.now();
-        const shared = appState.sharedMarket || createDefaultSharedMarket();
-        const cleanBias = Math.max(-6, Math.min(6, Number(biasPct) || 0));
-
-        shared.mode = cleanBias === 0 ? 'fair_sync' : 'owner_bias';
-        shared.ownerBiasPct = cleanBias;
-        shared.lastStepSlot = Math.floor((nowMs - shared.anchorEpoch) / 2000);
-        shared.lastImpactSlot = Math.floor((nowMs - shared.anchorEpoch) / 5000);
-        shared.updatedAt = nowMs;
-
-        // Terapkan 1 langkah seragam langsung untuk semua saham
-        const movePct = computeFairSharedMovePct(shared.lastStepSlot, appState.impactCycleIndex, shared);
-        appState.stocks.forEach((st) => {
-          const prevPrice = st.price;
-          const nextPrice = Math.max(100, Math.round(prevPrice * (1 + movePct / 100)));
-          st.lastDelta = nextPrice - prevPrice;
-          st.price = nextPrice;
-          if (st.price > st.high) st.high = st.price;
-          if (st.price < st.low) st.low = st.price;
-          st.history.push(st.price);
-          if (st.history.length > 28) st.history.shift();
-        });
-
-        appState.sharedMarket = shared;
-        safeWriteStorage(STORAGE_KEYS.SHARED_MARKET, shared);
-        safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
-        renderAll();
-
-        const sign = cleanBias >= 0 ? '+' : '';
-        showToast(
-          cleanBias === 0
-            ? 'Mode saham dikembalikan ke Adil Seragam (sama untuk semua orang).'
-            : `Owner mengatur arah saham bersama: ${sign}${cleanBias.toFixed(1)}% per langkah.`,
-          'success'
-        );
-      }
-
-      function syncOwnerGameControls() {
-        const ownerPanel = document.getElementById('ownerGameStockPanel');
-        const controlsWrap = document.getElementById('ownerStockControls');
-        const sel = document.getElementById('ownerStockSelect');
-        const priceInput = document.getElementById('ownerNewPriceInput');
-        const statusNote = document.getElementById('ownerStatusNote');
-
-        const isOwner = isOwnerAccountActive();
-
-        // Terpisah penuh: saat Tamu atau akun non-owner, panel Owner disembunyikan total
-        if (ownerPanel) {
-          ownerPanel.classList.toggle('hidden', !isOwner);
-        }
-        if (controlsWrap) {
-          controlsWrap.classList.toggle('hidden', !isOwner);
-        }
-
-        if (isOwner) {
-          const shared = appState.sharedMarket || createDefaultSharedMarket();
-          const biasVal = Number(shared.ownerBiasPct) || 0;
-          const biasSign = biasVal >= 0 ? '+' : '';
-          if (statusNote) {
-            statusNote.innerHTML =
-              shared.mode === 'owner_bias'
-                ? `Mode <strong>Owner Bias (${biasSign}${biasVal.toFixed(1)}%)</strong> aktif: semua saham bergerak seragam sesuai pengaturan owner.`
-                : 'Mode <strong>Adil Seragam</strong> aktif: semua akun/pengunjung melihat pergerakan saham yang sama. Atur harga atau arah bersama di bawah.';
-          }
-
-          if (sel) {
-            const prevVal = sel.value || appState.selectedTicker;
-            sel.innerHTML = appState.stocks
-              .map(
-                (st) =>
-                  `<option value="${escapeHtml(st.ticker)}" ${st.ticker === prevVal ? 'selected' : ''}>${escapeHtml(st.ticker)} (${formatIDR(st.price)})</option>`
-              )
-              .join('');
-
-            const chosen = appState.stocks.find((s) => s.ticker === sel.value) || getSelectedStock();
-            if (chosen && priceInput && document.activeElement !== priceInput) {
-              priceInput.value = String(chosen.price);
-            }
-          }
-        }
-      }
-
-      function applyOwnerStockPrice() {
-        if (!isOwnerAccountActive()) {
-          showToast('Hanya akun owner yang bisa mengubah saham.', 'error');
-          return;
-        }
-        const sel = document.getElementById('ownerStockSelect');
-        const priceInput = document.getElementById('ownerNewPriceInput');
-        const targetTicker = sel ? sel.value : appState.selectedTicker;
-        const stock = appState.stocks.find((s) => s.ticker === targetTicker);
-        const nextPrice = Math.max(50, Math.round(Number(priceInput ? priceInput.value : 0) || 0));
-
-        if (!stock || !Number.isFinite(nextPrice) || nextPrice < 50) {
-          showToast('Masukkan harga saham valid (minimal Rp 50).', 'error');
-          return;
-        }
-
-        const prevPrice = stock.price;
-        stock.lastDelta = nextPrice - prevPrice;
-        stock.price = nextPrice;
-        if (stock.price > stock.high) stock.high = stock.price;
-        if (stock.price < stock.low) stock.low = stock.price;
-        stock.history.push(stock.price);
-        if (stock.history.length > 28) stock.history.shift();
-
-        appState.selectedTicker = stock.ticker;
-        if (appState.sharedMarket) {
-          appState.sharedMarket.updatedAt = Date.now();
-          safeWriteStorage(STORAGE_KEYS.SHARED_MARKET, appState.sharedMarket);
-        }
-        safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
-        renderAll();
-        showToast(`Owner mengubah harga ${stock.ticker} menjadi ${formatIDR(nextPrice)}.`, 'success');
-      }
-
-      function nudgeOwnerStock(pctChange) {
-        if (!isOwnerAccountActive()) {
-          showToast('Hanya akun owner yang bisa mengubah saham.', 'error');
-          return;
-        }
-        setOwnerSharedBias(pctChange);
-      }
-
-      /* ===================================================================
-         RENDER SELURUH KOMPONEN & EVENT LISTENERS
-         =================================================================== */
-      function renderAll() {
-        renderAccountUI();
-        updateLiveClock();
-        renderWatchlist();
-        renderStockChart();
-        syncTradeStockSelect();
-        renderTradeAndImpactPanel();
-        renderPortfolioAndHistory();
-        syncGameHud();
-        syncOwnerGameControls();
-      }
-
-      function createDefaultPortfolio() {
-        return {
-          cash: INITIAL_CASH,
-          holdings: {}, // { [ticker]: { qty, avgCost } }
-          realizedPnl: 0,
-          history: [],
-        };
-      }
-
-      function safeReadStorage(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) return fallback;
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
           const parsed = JSON.parse(raw);
-          return parsed !== null && parsed !== undefined ? parsed : fallback;
-        } catch (err) {
-          return fallback;
-        }
-      }
-
-      function safeWriteStorage(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch (err) {
-          // Abaikan error penyimpanan penuh/terblokir
-        }
-      }
-
-      function formatIDR(num) {
-        const val = Number.isFinite(Number(num)) ? Math.round(Number(num)) : 0;
-        return 'Rp ' + val.toLocaleString('id-ID');
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function showToast(message, type = 'info') {
-        const container = document.getElementById('toastContainer');
-        if (!container) return;
-        const el = document.createElement('div');
-        el.className = `toast-item toast-${type}`;
-        el.textContent = message;
-        container.appendChild(el);
-
-        setTimeout(() => {
-          if (el.parentNode) {
-            el.parentNode.removeChild(el);
-          }
-        }, 3200);
-      }
-
-      /* ===================================================================
-         STATE APLIKASI TERPUSAT
-         =================================================================== */
-      const savedStocks = safeReadStorage(STORAGE_KEYS.STOCKS, null);
-      const validStocks =
-        Array.isArray(savedStocks) && savedStocks.length >= 3 ? savedStocks : createDefaultStocks();
-
-      const savedUsers = safeReadStorage(STORAGE_KEYS.USERS, {});
-      const normalizedUsers = {};
-      if (savedUsers && typeof savedUsers === 'object') {
-        Object.keys(savedUsers).forEach((uname) => {
-          const u = savedUsers[uname] || {};
-          normalizedUsers[uname] = {
-            username: u.username || uname,
-            password: String(u.password || ''),
-            portfolio:
-              u.portfolio && typeof u.portfolio === 'object'
-                ? {
-                    cash: Number.isFinite(Number(u.portfolio.cash)) ? Number(u.portfolio.cash) : INITIAL_CASH,
-                    holdings: u.portfolio.holdings && typeof u.portfolio.holdings === 'object' ? u.portfolio.holdings : {},
-                    realizedPnl: Number(u.portfolio.realizedPnl) || 0,
-                    history: Array.isArray(u.portfolio.history) ? u.portfolio.history : [],
-                  }
-                : createDefaultPortfolio(),
-            highScore: Math.max(0, Number(u.highScore) || 0),
+          return {
+            currentUser: parsed.currentUser || "Tamu",
+            selectedSymbol: parsed.selectedSymbol || "BBCA",
+            users: parsed.users || { Tamu: createDefaultAccount("Tamu") },
+            stocks: Array.isArray(parsed.stocks) && parsed.stocks.length ? parsed.stocks : JSON.parse(JSON.stringify(DEFAULT_STOCKS)),
+            ownerBias: typeof parsed.ownerBias === "number" ? parsed.ownerBias : null,
+            lastTickSlot: typeof parsed.lastTickSlot === "number" ? parsed.lastTickSlot : Math.floor(Date.now() / 2000)
           };
-        });
-      }
-
-      const savedGuestPf = safeReadStorage(STORAGE_KEYS.GUEST_PF, null);
-      const guestPortfolio =
-        savedGuestPf && typeof savedGuestPf === 'object'
-          ? {
-              cash: Number.isFinite(Number(savedGuestPf.cash)) ? Number(savedGuestPf.cash) : INITIAL_CASH,
-              holdings: savedGuestPf.holdings && typeof savedGuestPf.holdings === 'object' ? savedGuestPf.holdings : {},
-              realizedPnl: Number(savedGuestPf.realizedPnl) || 0,
-              history: Array.isArray(savedGuestPf.history) ? savedGuestPf.history : [],
-            }
-          : createDefaultPortfolio();
-
-      const savedCurrentUser = safeReadStorage(STORAGE_KEYS.CURRENT_USER, null);
-      const activeUser =
-        typeof savedCurrentUser === 'string' && normalizedUsers[savedCurrentUser] ? savedCurrentUser : null;
-
-      const appState = {
-        users: normalizedUsers,
-        currentUser: activeUser,
-        guestPortfolio,
-        guestHighScore: Math.max(0, Number(safeReadStorage(STORAGE_KEYS.GUEST_HS, 0)) || 0),
-        stocks: validStocks,
-        sharedMarket: safeReadStorage(STORAGE_KEYS.SHARED_MARKET, null) || createDefaultSharedMarket(),
-        selectedTicker: validStocks[0].ticker,
-        timeframe: 'LIVE',
-        tradeSide: 'buy', // 'buy' | 'sell'
-        impactCycleIndex: 0,
-        lastImpactCycleAt: Date.now(),
-        tradeMarkers: [],
+        }
+      } catch (_) {}
+      return {
+        currentUser: "Tamu",
+        selectedSymbol: "BBCA",
+        users: { Tamu: createDefaultAccount("Tamu") },
+        stocks: JSON.parse(JSON.stringify(DEFAULT_STOCKS)),
+        ownerBias: null,
+        lastTickSlot: Math.floor(Date.now() / 2000)
       };
+    }
 
-      /* ===================================================================
-         A. SISTEM LOGIN & BUAT AKUN BEBAS
-         =================================================================== */
-      let authMode = 'login'; // 'login' | 'register'
-
-      function getActivePortfolio() {
-        if (appState.currentUser && appState.users[appState.currentUser]) {
-          return appState.users[appState.currentUser].portfolio;
-        }
-        return appState.guestPortfolio;
+    const state = loadAppState();
+    function ensureUser(name) {
+      if (!state.users[name]) {
+        state.users[name] = createDefaultAccount(name);
       }
+      return state.users[name];
+    }
+    ensureUser(state.currentUser);
 
-      function getActiveHighScore() {
-        if (appState.currentUser && appState.users[appState.currentUser]) {
-          return Number(appState.users[appState.currentUser].highScore) || 0;
-        }
-        return Number(appState.guestHighScore) || 0;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + Math.round(Number(num) || 0).toLocaleString("id-ID");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove("show"), 2400);
+    }
+
+    function isOwner() {
+      return state.currentUser === OWNER_USERNAME;
+    }
+
+    function openAuthModal() {
+      document.getElementById("authCard").classList.remove("hidden");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authCard").classList.add("hidden");
+    }
+
+    function quickLogin(username) {
+      state.currentUser = username;
+      ensureUser(username);
+      saveState();
+      closeAuthModal();
+      showToast("Masuk sebagai " + username);
+      renderAll();
+    }
+
+    function quickOwnerLogin() {
+      document.getElementById("authUsername").value = OWNER_USERNAME;
+      document.getElementById("authPassword").value = OWNER_PASSWORD;
+      handleAuthSubmit();
+    }
+
+    function handleAuthSubmit() {
+      const uInput = document.getElementById("authUsername").value.trim();
+      const pInput = document.getElementById("authPassword").value;
+      if (!uInput) {
+        showToast("Masukkan username terlebih dahulu");
+        return;
       }
-
-      function setActiveHighScore(newScore) {
-        const clean = Math.max(0, Math.floor(Number(newScore) || 0));
-        if (clean <= getActiveHighScore()) return;
-
-        if (appState.currentUser && appState.users[appState.currentUser]) {
-          appState.users[appState.currentUser].highScore = clean;
-          safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
-        } else {
-          appState.guestHighScore = clean;
-          safeWriteStorage(STORAGE_KEYS.GUEST_HS, clean);
-        }
-      }
-
-      function persistActivePortfolio() {
-        if (appState.currentUser && appState.users[appState.currentUser]) {
-          appState.users[appState.currentUser].portfolio = getActivePortfolio();
-          safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
-        } else {
-          safeWriteStorage(STORAGE_KEYS.GUEST_PF, appState.guestPortfolio);
-        }
-      }
-
-      function openAuthModal(mode = 'login') {
-        authMode = mode === 'register' ? 'register' : 'login';
-        const modal = document.getElementById('authModal');
-        const tabLogin = document.getElementById('tabLoginBtn');
-        const tabReg = document.getElementById('tabRegisterBtn');
-        const submitBtn = document.getElementById('authSubmitBtn');
-        const errEl = document.getElementById('authErrorMsg');
-
-        if (tabLogin) {
-          tabLogin.classList.toggle('active', authMode === 'login');
-          tabLogin.setAttribute('aria-selected', String(authMode === 'login'));
-        }
-        if (tabReg) {
-          tabReg.classList.toggle('active', authMode === 'register');
-          tabReg.setAttribute('aria-selected', String(authMode === 'register'));
-        }
-        if (submitBtn) {
-          submitBtn.textContent = authMode === 'register' ? 'Buat Akun & Masuk' : 'Masuk Sekarang';
-        }
-        if (errEl) errEl.textContent = '';
-        if (modal) modal.classList.remove('hidden');
-      }
-
-      function closeAuthModal() {
-        const modal = document.getElementById('authModal');
-        if (modal) modal.classList.add('hidden');
-      }
-
-      function loginOrCreateFreeAccount(usernameRaw, passwordRaw, mode = 'login') {
-        const errEl = document.getElementById('authErrorMsg');
-        const cleanName = String(usernameRaw || '').trim();
-        const passVal = String(passwordRaw || '');
-
-        if (!cleanName) {
-          if (errEl) errEl.textContent = 'Silakan isi username bebas terlebih dahulu.';
+      if (uInput.toLowerCase() === OWNER_USERNAME || uInput === OWNER_USERNAME) {
+        if (pInput !== OWNER_PASSWORD) {
+          showToast("Password akun Owner salah");
           return;
         }
-        if (!passVal) {
-          if (errEl) errEl.textContent = 'Silakan isi password bebas terlebih dahulu.';
-          return;
-        }
-
-        const key = cleanName.toLowerCase();
-
-        if (mode === 'register') {
-          if (!appState.users[key]) {
-            appState.users[key] = {
-              username: cleanName,
-              password: passVal,
-              portfolio: createDefaultPortfolio(),
-              highScore: 0,
-            };
-          } else {
-            appState.users[key].username = cleanName;
-            appState.users[key].password = passVal;
-          }
-          appState.currentUser = key;
-          safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
-          safeWriteStorage(STORAGE_KEYS.CURRENT_USER, key);
-          closeAuthModal();
-          renderAll();
-          showToast(`Akun "${cleanName}" siap dipakai dengan saldo Rp 100.000!`, 'success');
-          return;
-        }
-
-        // Mode login bebas: bila akun belum ada, langsung buatkan akunnya agar orang bisa masuk semau dia
-        if (!appState.users[key]) {
-          appState.users[key] = {
-            username: cleanName,
-            password: passVal,
-            portfolio: createDefaultPortfolio(),
-            highScore: 0,
-          };
-          appState.currentUser = key;
-          safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
-          safeWriteStorage(STORAGE_KEYS.CURRENT_USER, key);
-          closeAuthModal();
-          renderAll();
-          showToast(`Akun baru "${cleanName}" dibuat & berhasil masuk!`, 'success');
-          return;
-        }
-
-        appState.users[key].username = cleanName;
-        appState.users[key].password = passVal;
-        appState.currentUser = key;
-        safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
-        safeWriteStorage(STORAGE_KEYS.CURRENT_USER, key);
+        state.currentUser = OWNER_USERNAME;
+        ensureUser(OWNER_USERNAME);
+        saveState();
         closeAuthModal();
+        showToast("Login Owner berhasil");
         renderAll();
-        showToast(`Selamat datang kembali, ${cleanName}!`, 'success');
+        return;
       }
+      state.currentUser = uInput;
+      ensureUser(uInput);
+      saveState();
+      closeAuthModal();
+      showToast("Akun aktif: " + uInput);
+      renderAll();
+    }
 
-      function logoutAccount() {
-        appState.currentUser = null;
-        safeWriteStorage(STORAGE_KEYS.CURRENT_USER, null);
-        renderAll();
-        showToast('Keluar ke mode Tamu.', 'info');
-      }
+    function resetAccountBalance() {
+      const acc = ensureUser(state.currentUser);
+      acc.cash = INITIAL_CASH;
+      acc.positions = {};
+      acc.history = [];
+      saveState();
+      showToast("Saldo direset ke Rp 100.000");
+      renderAll();
+    }
 
-      function renderAccountUI() {
-        const headerName = document.getElementById('headerAccountName');
-        const logoutBtn = document.getElementById('logoutBtn');
-        const welcomeTitle = document.getElementById('welcomeUserTitle');
-        const welcomeSub = document.getElementById('welcomeUserSub');
+    function getActiveImpact() {
+      const sec = Math.floor(Date.now() / 1000);
+      const idx = Math.floor(sec / 5) % MARKET_IMPACT_CYCLE.length;
+      const rem = 5 - (sec % 5);
+      return { ...MARKET_IMPACT_CYCLE[idx], rem };
+    }
 
-        if (appState.currentUser && appState.users[appState.currentUser]) {
-          const displayName = appState.users[appState.currentUser].username;
-          if (headerName) headerName.textContent = displayName;
-          if (logoutBtn) logoutBtn.classList.remove('hidden');
-          if (welcomeTitle) welcomeTitle.textContent = `Halo, ${displayName}`;
-          if (welcomeSub) {
-            welcomeSub.textContent = 'Portofolio dan high score game kamu tersimpan otomatis di akun ini.';
-          }
-        } else {
-          if (headerName) headerName.textContent = 'Tamu';
-          if (logoutBtn) logoutBtn.classList.add('hidden');
-          if (welcomeTitle) welcomeTitle.textContent = 'Selamat datang, Tamu';
-          if (welcomeSub) {
-            welcomeSub.textContent =
-              'Bebas login atau buat akun baru kapan saja. Saldo awal tiap akun/sesi adalah Rp 100.000.';
-          }
-        }
-      }
+    function syncFairMarketTicks() {
+      const nowSlot = Math.floor(Date.now() / 2000);
+      if (nowSlot <= state.lastTickSlot) return;
+      const steps = Math.min(nowSlot - state.lastTickSlot, 15);
+      const impact = getActiveImpact();
 
-      /* ===================================================================
-         B. WAKTU HARI INI REAL-TIME
-         =================================================================== */
-      function updateLiveClock() {
-        const now = new Date();
-        const timeEl = document.getElementById('liveClockTime');
-        const dateEl = document.getElementById('liveClockDate');
-        const tzEl = document.getElementById('liveClockTz');
-        const greetEl = document.getElementById('greetingBadge');
-
-        if (timeEl) {
-          timeEl.textContent = now.toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false,
-          });
-        }
-
-        if (dateEl) {
-          dateEl.textContent = now.toLocaleDateString('id-ID', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          });
-        }
-
-        if (tzEl) {
-          const offsetMin = -now.getTimezoneOffset();
-          const sign = offsetMin >= 0 ? '+' : '-';
-          const absMin = Math.abs(offsetMin);
-          const hrs = String(Math.floor(absMin / 60)).padStart(2, '0');
-          const mins = String(absMin % 60).padStart(2, '0');
-          let tzName = 'Lokal';
-          try {
-            const parts = Intl.DateTimeFormat('id-ID', { timeZoneName: 'short' }).formatToParts(now);
-            const found = parts.find((p) => p.type === 'timeZoneName');
-            if (found && found.value) tzName = found.value;
-          } catch (err) {
-            // Gunakan fallback
-          }
-          tzEl.textContent = `Zona Waktu: ${tzName} (UTC${sign}${hrs}:${mins})`;
-        }
-
-        if (greetEl) {
-          const h = now.getHours();
-          let greet = 'Halo Malam';
-          if (h >= 4 && h < 11) greet = 'Halo Pagi';
-          else if (h >= 11 && h < 15) greet = 'Halo Siang';
-          else if (h >= 15 && h < 18) greet = 'Halo Sore';
-          greetEl.textContent = greet;
-        }
-      }
-
-      /* ===================================================================
-         C. GRAFIK SAHAM NAIK-TURUN INTERAKTIF (<CANVAS>)
-         =================================================================== */
-      let chartPointsMeta = [];
-
-      function getSelectedStock() {
-        return appState.stocks.find((s) => s.ticker === appState.selectedTicker) || appState.stocks[0];
-      }
-
-      function getTimeframeSeries(stock) {
-        const baseArr = Array.isArray(stock.history) && stock.history.length >= 2 ? stock.history : [stock.price, stock.price];
-        if (appState.timeframe === 'LIVE') {
-          return baseArr.slice(-18);
-        }
-        const mult = appState.timeframe === '1D' ? 1.0 : appState.timeframe === '1W' ? 1.6 : 2.3;
-        const anchor = stock.openPrice || baseArr[0];
-        return baseArr.slice(-18).map((val, idx) => {
-          if (idx === baseArr.slice(-18).length - 1) return stock.price;
-          const diff = val - anchor;
-          return Math.max(100, Math.round(anchor + diff * mult));
-        });
-      }
-
-      function renderWatchlist() {
-        const listEl = document.getElementById('watchlistContainer');
-        if (!listEl) return;
-        const pf = getActivePortfolio();
-
-        listEl.innerHTML = appState.stocks
-          .map((st) => {
-            const isSelected = st.ticker === appState.selectedTicker;
-            const ref = st.openPrice || st.price || 1;
-            const diff = st.price - ref;
-            const pct = (diff / ref) * 100;
-            const isUp = diff >= 0;
-            const sign = diff >= 0 ? '+' : '';
-            const ownedQty = pf.holdings[st.ticker] ? pf.holdings[st.ticker].qty : 0;
-
-            return `
-              <div class="watchlist-row ${isSelected ? 'is-selected' : ''}" data-ticker="${escapeHtml(st.ticker)}" role="option" aria-selected="${isSelected}">
-                <div style="min-width:0;">
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <span class="font-mono" style="font-size:14px; font-weight:800; color:#ffffff;">${escapeHtml(st.ticker)}</span>
-                    <span style="font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(148,163,184,0.14); color:var(--text-muted);">${escapeHtml(st.market)}</span>
-                    ${ownedQty > 0 ? `<span class="font-mono" style="font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(16,185,129,0.16); color:#6ee7b7;">Milik ${ownedQty}</span>` : ''}
-                  </div>
-                  <div style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                    ${escapeHtml(st.name)}
-                  </div>
-                </div>
-                <div style="text-align:right; flex-shrink:0;">
-                  <div class="font-mono" style="font-size:13px; font-weight:800; color:${isUp ? '#6ee7b7' : '#fda4af'};">
-                    ${formatIDR(st.price)}
-                  </div>
-                  <div class="font-mono" style="font-size:10px; font-weight:700; color:${isUp ? '#34d399' : '#fb7185'};">
-                    ${sign}${pct.toFixed(2)}%
-                  </div>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      function renderStockChart() {
-        const stock = getSelectedStock();
-        if (!stock) return;
-
-        const titleEl = document.getElementById('selectedStockTitle');
-        const priceEl = document.getElementById('selectedStockPrice');
-        const nameEl = document.getElementById('selectedStockName');
-        const pillEl = document.getElementById('selectedStockDeltaPill');
-        const openEl = document.getElementById('statOpenPrice');
-        const highEl = document.getElementById('statHighPrice');
-        const lowEl = document.getElementById('statLowPrice');
-        const liqEl = document.getElementById('statLiquidity');
-
-        const ref = stock.openPrice || stock.price || 1;
-        const diff = stock.price - ref;
-        const pct = (diff / ref) * 100;
-        const isUp = diff >= 0;
-        const sign = diff >= 0 ? '+' : '';
-
-        if (titleEl) titleEl.textContent = stock.ticker;
-        if (priceEl) {
-          priceEl.textContent = formatIDR(stock.price);
-          priceEl.style.color = isUp ? '#6ee7b7' : '#fda4af';
-        }
-        if (nameEl) nameEl.textContent = `${stock.name} (${stock.market})`;
-        if (pillEl) {
-          pillEl.className = `pill font-mono ${isUp ? 'pill-up' : 'pill-down'}`;
-          pillEl.textContent = `${sign}${formatIDR(diff)} (${sign}${pct.toFixed(2)}%)`;
-        }
-        if (openEl) openEl.textContent = formatIDR(stock.openPrice);
-        if (highEl) highEl.textContent = formatIDR(stock.high);
-        if (lowEl) lowEl.textContent = formatIDR(stock.low);
-        if (liqEl) liqEl.textContent = `${Number(stock.liquidity || 10000).toLocaleString('id-ID')} lbr`;
-
-        const canvas = document.getElementById('stockChartCanvas');
-        const wrap = document.getElementById('stockChartWrap');
-        if (!canvas || !wrap) return;
-
-        const rect = wrap.getBoundingClientRect();
-        const width = Math.max(240, Math.floor(rect.width));
-        const height = Math.max(180, Math.floor(rect.height));
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.save();
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, width, height);
-
-        const series = getTimeframeSeries(stock);
-        const padLeft = 14;
-        const padRight = 64;
-        const padTop = 18;
-        const padBottom = 26;
-        const plotW = Math.max(40, width - padLeft - padRight);
-        const plotH = Math.max(40, height - padTop - padBottom);
-
-        let minVal = Math.min(...series, stock.openPrice || series[0]);
-        let maxVal = Math.max(...series, stock.openPrice || series[0]);
-        if (minVal === maxVal) {
-          minVal = Math.max(50, Math.round(minVal * 0.96));
-          maxVal = Math.round(maxVal * 1.04) + 10;
-        } else {
-          const padRange = (maxVal - minVal) * 0.14;
-          minVal = Math.max(50, minVal - padRange);
-          maxVal = maxVal + padRange;
-        }
-
-        const priceToY = (val) => {
-          const ratio = (val - minVal) / (maxVal - minVal);
-          return padTop + plotH - ratio * plotH;
-        };
-
-        // Garis grid horizontal & label harga kanan
-        ctx.font = '10px ui-monospace, Menlo, monospace';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        const rows = 4;
-        for (let r = 0; r <= rows; r += 1) {
-          const ratio = r / rows;
-          const y = padTop + ratio * plotH;
-          const valAtRow = maxVal - ratio * (maxVal - minVal);
-
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(padLeft, y);
-          ctx.lineTo(padLeft + plotW, y);
-          ctx.stroke();
-
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillText(Math.round(valAtRow).toLocaleString('id-ID'), padLeft + plotW + 6, y);
-        }
-
-        // Garis referensi harga pembukaan
-        const openY = priceToY(stock.openPrice || series[0]);
-        ctx.save();
-        ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(padLeft, openY);
-        ctx.lineTo(padLeft + plotW, openY);
-        ctx.stroke();
-        ctx.restore();
-
-        // Hitung koordinat titik
-        const stepX = series.length > 1 ? plotW / (series.length - 1) : 0;
-        const pts = series.map((val, idx) => ({
-          x: padLeft + idx * stepX,
-          y: priceToY(val),
-          val,
-          index: idx,
-        }));
-        chartPointsMeta = pts;
-
-        // Area gradien lembut di bawah kurva
-        if (pts.length >= 2) {
-          const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-          if (isUp) {
-            grad.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
-            grad.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
-          } else {
-            grad.addColorStop(0, 'rgba(244, 63, 94, 0.24)');
-            grad.addColorStop(1, 'rgba(244, 63, 94, 0.01)');
-          }
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.moveTo(pts[0].x, padTop + plotH);
-          pts.forEach((p) => ctx.lineTo(p.x, p.y));
-          ctx.lineTo(pts[pts.length - 1].x, padTop + plotH);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Gambar segmen garis hijau saat naik & merah saat turun
-        for (let i = 1; i < pts.length; i += 1) {
-          const prev = pts[i - 1];
-          const curr = pts[i];
-          const segUp = curr.val >= prev.val;
-          ctx.strokeStyle = segUp ? '#10b981' : '#f43f5e';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(prev.x, prev.y);
-          ctx.lineTo(curr.x, curr.y);
-          ctx.stroke();
-        }
-
-        // Titik-titik pada kurva
-        pts.forEach((p, idx) => {
-          const prevVal = idx > 0 ? pts[idx - 1].val : p.val;
-          const ptUp = p.val >= prevVal;
-          ctx.fillStyle = idx === pts.length - 1 ? '#ffffff' : ptUp ? '#34d399' : '#fb7185';
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, idx === pts.length - 1 ? 4.5 : 2.6, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Penanda transaksi beli/jual terakhir untuk saham terpilih
-        const matchingMarkers = appState.tradeMarkers.filter((m) => m.ticker === stock.ticker).slice(-3);
-        matchingMarkers.forEach((m) => {
-          const my = priceToY(m.price);
-          const mx = padLeft + plotW - 14;
-          ctx.fillStyle = m.side === 'buy' ? '#10b981' : '#f43f5e';
-          ctx.beginPath();
-          ctx.arc(mx, my, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Label sumbu bawah
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '10px ui-monospace, Menlo, monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('Awal', padLeft, height - 8);
-        ctx.textAlign = 'right';
-        ctx.fillText('Terkini', padLeft + plotW, height - 8);
-
-        ctx.restore();
-      }
-
-      function handleChartPointerMove(ev) {
-        const wrap = document.getElementById('stockChartWrap');
-        const tip = document.getElementById('stockChartTooltip');
-        if (!wrap || !tip || chartPointsMeta.length === 0) return;
-
-        const rect = wrap.getBoundingClientRect();
-        const clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
-        const clientY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-
-        let nearest = chartPointsMeta[0];
-        let bestDist = Math.abs(x - nearest.x);
-        for (let i = 1; i < chartPointsMeta.length; i += 1) {
-          const d = Math.abs(x - chartPointsMeta[i].x);
-          if (d < bestDist) {
-            bestDist = d;
-            nearest = chartPointsMeta[i];
-          }
-        }
-
-        const prevVal = nearest.index > 0 ? chartPointsMeta[nearest.index - 1].val : nearest.val;
-        const delta = nearest.val - prevVal;
-        const sign = delta >= 0 ? '+' : '';
-
-        tip.innerHTML = `
-          <div class="font-mono" style="font-weight:800;">${formatIDR(nearest.val)}</div>
-          <div class="font-mono" style="color:${delta >= 0 ? '#6ee7b7' : '#fda4af'};">Langkah: ${sign}${formatIDR(delta)}</div>
-        `;
-        tip.classList.remove('hidden');
-
-        const leftPos = Math.min(Math.max(10, nearest.x + 10), Math.max(10, rect.width - 135));
-        const topPos = Math.min(Math.max(10, y - 42), Math.max(10, rect.height - 54));
-        tip.style.left = `${leftPos}px`;
-        tip.style.top = `${topPos}px`;
-      }
-
-      function hideChartTooltip() {
-        const tip = document.getElementById('stockChartTooltip');
-        if (tip) tip.classList.add('hidden');
-      }
-
-      /* ===================================================================
-         D. PERGERAKAN SEIMBANG TIAP 2 DETIK & SIKLUS MARKET IMPACT TIAP 5 DETIK
-         =================================================================== */
-      function getCurrentImpactCycle() {
-        return MARKET_IMPACT_CYCLE[appState.impactCycleIndex % MARKET_IMPACT_CYCLE.length];
-      }
-
-      function stepBalancedMarketMove() {
-        const cycle = getCurrentImpactCycle();
-        // Gerak seimbang di sekitar -1.6% s/d +1.7% dengan kecenderungan arah siklus 5 detik
-        const bias = cycle.pct * 0.25;
-        const jitter = (Math.random() - 0.5) * 2.4;
-        const movePct = Math.max(-1.85, Math.min(1.85, bias + jitter));
-
-        appState.stocks.forEach((st) => {
-          const prevPrice = st.price;
-          const nextPrice = Math.max(100, Math.round(prevPrice * (1 + movePct / 100)));
-          st.lastDelta = nextPrice - prevPrice;
+      for (let s = 0; s < steps; s++) {
+        const slotIndex = state.lastTickSlot + s + 1;
+        state.stocks.forEach((st, idx) => {
+          const wave = Math.sin(slotIndex * 0.75 + idx * 1.4) * 0.007;
+          const bias = typeof state.ownerBias === "number" ? state.ownerBias * 0.35 : impact.factor * 0.25;
+          const pct = Math.max(-0.018, Math.min(0.018, wave + bias));
+          const nextPrice = Math.max(100, Math.round(st.price * (1 + pct)));
           st.price = nextPrice;
-          if (st.price > st.high) st.high = st.price;
-          if (st.price < st.low) st.low = st.price;
-          st.history.push(st.price);
-          if (st.history.length > 28) {
-            st.history.shift();
-          }
+          st.history.push(nextPrice);
+          if (st.history.length > 40) st.history.shift();
         });
-
-        safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
-        renderWatchlist();
-        renderStockChart();
-        renderTradeAndImpactPanel();
-        renderPortfolioAndHistory();
       }
+      state.lastTickSlot = nowSlot;
+      saveState();
+    }
 
-      function advanceFiveSecondImpactCycle() {
-        appState.impactCycleIndex = (appState.impactCycleIndex + 1) % MARKET_IMPACT_CYCLE.length;
-        appState.lastImpactCycleAt = Date.now();
-        renderTradeAndImpactPanel();
-      }
+    function getSelectedStock() {
+      return state.stocks.find((s) => s.symbol === state.selectedSymbol) || state.stocks[0];
+    }
 
-      function updateImpactCountdownLabel() {
-        const timerEl = document.getElementById('impactCycleTimer');
-        if (!timerEl) return;
-        const elapsedSec = (Date.now() - appState.lastImpactCycleAt) / 1000;
-        const rem = Math.max(0, 5 - elapsedSec);
-        timerEl.textContent = `${rem.toFixed(1)}s`;
-      }
+    function selectStock(symbol) {
+      state.selectedSymbol = symbol;
+      saveState();
+      renderAll();
+    }
 
-      /* ===================================================================
-         E. BELI / JUAL SAHAM & KALKULASI MARKET IMPACT
-         =================================================================== */
-      function estimateMarketImpact(stock, qty, side) {
-        const cycle = getCurrentImpactCycle();
-        const safeQty = Math.max(0, Math.floor(Number(qty) || 0));
-        const liquidity = Math.max(500, Number(stock.liquidity) || 10000);
-        const sharePct = (safeQty / liquidity) * 100;
+    function executeTrade(side) {
+      const acc = ensureUser(state.currentUser);
+      const st = getSelectedStock();
+      const qty = Math.max(1, Math.floor(Number(document.getElementById("orderQty").value) || 1));
+      const impact = getActiveImpact();
+      const execPrice = Math.max(100, Math.round(st.price * (1 + impact.factor * 0.15)));
+      const total = execPrice * qty;
 
-        // Dampak order + siklus 5 detik (diperhalus agar tetap seimbang)
-        const dirSign = side === 'buy' ? 1 : -1;
-        const orderPushPct = Math.min(2.2, sharePct * 1.4) * dirSign;
-        const cycleInfluencePct = cycle.pct * 0.45;
-        const signedPct = Math.max(-3.5, Math.min(3.5, orderPushPct + cycleInfluencePct));
-
-        const priceBefore = stock.price;
-        const priceAfter = Math.max(100, Math.round(priceBefore * (1 + signedPct / 100)));
-
-        const absImpact = Math.abs(signedPct);
-        let level = 'RENDAH';
-        if (absImpact >= 2.2) level = 'TINGGI';
-        else if (absImpact >= 1.1) level = 'SEDANG';
-
-        const meterPct = Math.min(100, Math.max(12, Math.round(absImpact * 26 + cycle.meter * 0.35)));
-
-        return {
-          sharePct,
-          signedPct,
-          priceBefore,
-          priceAfter,
-          level,
-          meterPct,
-          cycle,
-        };
-      }
-
-      function syncTradeStockSelect() {
-        const sel = document.getElementById('tradeStockSelect');
-        if (!sel) return;
-        sel.innerHTML = appState.stocks
-          .map(
-            (st) =>
-              `<option value="${escapeHtml(st.ticker)}" ${st.ticker === appState.selectedTicker ? 'selected' : ''}>${escapeHtml(st.ticker)} — ${formatIDR(st.price)}</option>`
-          )
-          .join('');
-      }
-
-      function setTradeSide(side) {
-        appState.tradeSide = side === 'sell' ? 'sell' : 'buy';
-        const buyBtn = document.getElementById('sideBuyBtn');
-        const sellBtn = document.getElementById('sideSellBtn');
-        const execBtn = document.getElementById('executeTradeBtn');
-        const afterLabel = document.getElementById('orderAfterLabel');
-
-        if (buyBtn) buyBtn.classList.toggle('active-buy', appState.tradeSide === 'buy');
-        if (sellBtn) sellBtn.classList.toggle('active-sell', appState.tradeSide === 'sell');
-
-        if (execBtn) {
-          if (appState.tradeSide === 'buy') {
-            execBtn.className = 'btn btn-buy';
-            execBtn.textContent = 'Beli Saham Sekarang';
-          } else {
-            execBtn.className = 'btn btn-sell';
-            execBtn.textContent = 'Jual Saham Sekarang';
-          }
-        }
-
-        if (afterLabel) {
-          afterLabel.textContent = appState.tradeSide === 'buy' ? 'Estimasi Sisa Kas' : 'Estimasi Kas Setelah Jual';
-        }
-
-        renderTradeAndImpactPanel();
-      }
-
-      function applyPresetQuantity(preset) {
-        const sel = document.getElementById('tradeStockSelect');
-        const qtyInput = document.getElementById('tradeQtyInput');
-        if (!sel || !qtyInput) return;
-
-        const stock = appState.stocks.find((s) => s.ticker === sel.value) || getSelectedStock();
-        const pf = getActivePortfolio();
-        if (!stock) return;
-
-        let maxAllowed = 0;
-        if (appState.tradeSide === 'buy') {
-          maxAllowed = Math.floor(pf.cash / Math.max(1, stock.price));
-        } else {
-          maxAllowed = pf.holdings[stock.ticker] ? pf.holdings[stock.ticker].qty : 0;
-        }
-
-        let targetQty = 1;
-        if (preset === 'MAX') {
-          targetQty = Math.max(1, maxAllowed);
-        } else {
-          const pct = Number(preset) / 100;
-          targetQty = Math.max(1, Math.floor(maxAllowed * pct));
-        }
-
-        qtyInput.value = String(targetQty);
-        renderTradeAndImpactPanel();
-      }
-
-      function renderTradeAndImpactPanel() {
-        const sel = document.getElementById('tradeStockSelect');
-        const qtyInput = document.getElementById('tradeQtyInput');
-        const cashHint = document.getElementById('tradeCashHint');
-        const unitEl = document.getElementById('orderUnitPrice');
-        const totalEl = document.getElementById('orderTotalAmount');
-        const afterEl = document.getElementById('orderAfterValue');
-
-        const cycleBadge = document.getElementById('impactCycleBadge');
-        const cycleStatus = document.getElementById('impactCycleStatus');
-        const levelBadge = document.getElementById('impactLevelBadge');
-        const descEl = document.getElementById('impactExplanationText');
-        const shareEl = document.getElementById('impactShareVal');
-        const slipEl = document.getElementById('impactSlippageVal');
-        const beforeEl = document.getElementById('impactBeforePrice');
-        const afterPriceEl = document.getElementById('impactAfterPrice');
-        const meterEl = document.getElementById('impactMeterBar');
-
-        const stock =
-          (sel && appState.stocks.find((s) => s.ticker === sel.value)) || getSelectedStock();
-        if (!stock) return;
-
-        const pf = getActivePortfolio();
-        const qty = Math.max(0, Math.floor(Number(qtyInput ? qtyInput.value : 1) || 0));
-        const gross = qty * stock.price;
-        const ownedQty = pf.holdings[stock.ticker] ? pf.holdings[stock.ticker].qty : 0;
-
-        if (cashHint) cashHint.textContent = `Kas: ${formatIDR(pf.cash)}`;
-        if (unitEl) unitEl.textContent = formatIDR(stock.price);
-        if (totalEl) totalEl.textContent = formatIDR(gross);
-
-        if (afterEl) {
-          if (appState.tradeSide === 'buy') {
-            const remCash = pf.cash - gross;
-            afterEl.textContent = formatIDR(remCash);
-            afterEl.style.color = remCash >= 0 ? '#6ee7b7' : '#fda4af';
-          } else {
-            const nextCash = pf.cash + gross;
-            afterEl.textContent = formatIDR(nextCash);
-            afterEl.style.color = '#6ee7b7';
-          }
-        }
-
-        const imp = estimateMarketImpact(stock, qty, appState.tradeSide);
-
-        if (cycleBadge) {
-          cycleBadge.textContent = `Impact 5s: ${imp.cycle.label}`;
-        }
-        if (cycleStatus) {
-          cycleStatus.textContent = `Siklus 5 Detik: ${imp.cycle.label} (${imp.cycle.level}) • Milik: ${ownedQty} lbr`;
-        }
-        if (levelBadge) {
-          levelBadge.textContent = imp.level;
-        }
-        if (shareEl) {
-          shareEl.textContent = `${imp.sharePct.toFixed(2)}%`;
-        }
-        if (slipEl) {
-          const sign = imp.signedPct >= 0 ? '+' : '';
-          slipEl.textContent = `${sign}${imp.signedPct.toFixed(2)}%`;
-          slipEl.style.color = imp.signedPct >= 0 ? '#6ee7b7' : '#fda4af';
-        }
-        if (beforeEl) {
-          beforeEl.textContent = formatIDR(imp.priceBefore);
-        }
-        if (afterPriceEl) {
-          afterPriceEl.textContent = formatIDR(imp.priceAfter);
-          afterPriceEl.style.color = imp.priceAfter >= imp.priceBefore ? '#6ee7b7' : '#fda4af';
-        }
-        if (meterEl) {
-          meterEl.style.width = `${imp.meterPct}%`;
-        }
-        if (descEl) {
-          const sign = imp.signedPct >= 0 ? '+' : '';
-          descEl.textContent = `Order ${qty} lbr ${stock.ticker} memakan ${imp.sharePct.toFixed(2)}% likuiditas dengan estimasi dampak ${sign}${imp.signedPct.toFixed(2)}% (${formatIDR(imp.priceBefore)} → ${formatIDR(imp.priceAfter)}).`;
-        }
-      }
-
-      function executeTrade(ticker, qtyRaw, side) {
-        const valMsg = document.getElementById('tradeValidationMsg');
-        const stock = appState.stocks.find((s) => s.ticker === ticker) || getSelectedStock();
-        const qty = Math.max(0, Math.floor(Number(qtyRaw) || 0));
-
-        if (!stock) {
-          if (valMsg) valMsg.textContent = 'Saham tidak ditemukan.';
+      if (side === "BUY") {
+        if (acc.cash < total) {
+          showToast("Saldo kas tidak mencukupi");
           return;
         }
-        if (qty <= 0) {
-          if (valMsg) valMsg.textContent = 'Jumlah lembar harus minimal 1.';
+        acc.cash -= total;
+        const prev = acc.positions[st.symbol] || { qty: 0, avgPrice: 0 };
+        const newQty = prev.qty + qty;
+        const newAvg = Math.round(((prev.qty * prev.avgPrice) + total) / newQty);
+        acc.positions[st.symbol] = { qty: newQty, avgPrice: newAvg };
+        acc.history.unshift({
+          time: new Date().toLocaleTimeString("id-ID"),
+          side: "BELI",
+          symbol: st.symbol,
+          total
+        });
+        showToast("Beli " + qty + " " + st.symbol);
+      } else {
+        const prev = acc.positions[st.symbol];
+        if (!prev || prev.qty < qty) {
+          showToast("Jumlah saham tidak cukup untuk dijual");
           return;
         }
-
-        const pf = getActivePortfolio();
-        const existingPos = pf.holdings[stock.ticker] || { qty: 0, avgCost: 0 };
-        const grossAmount = qty * stock.price;
-
-        if (side === 'buy') {
-          if (grossAmount > pf.cash) {
-            const msg = `Saldo kas tidak cukup (${formatIDR(pf.cash)}) untuk membeli ${qty} lbr ${stock.ticker} (${formatIDR(grossAmount)}).`;
-            if (valMsg) valMsg.textContent = msg;
-            showToast(msg, 'error');
-            return;
-          }
-
-          const nextQty = existingPos.qty + qty;
-          const nextCostTotal = existingPos.qty * existingPos.avgCost + grossAmount;
-          pf.cash = Math.max(0, Math.round(pf.cash - grossAmount));
-          pf.holdings[stock.ticker] = {
-            qty: nextQty,
-            avgCost: nextQty > 0 ? nextCostTotal / nextQty : stock.price,
-          };
-        } else {
-          if (qty > existingPos.qty) {
-            const msg = `Kepemilikan ${stock.ticker} hanya ${existingPos.qty} lembar, tidak cukup untuk menjual ${qty} lembar.`;
-            if (valMsg) valMsg.textContent = msg;
-            showToast(msg, 'error');
-            return;
-          }
-
-          const realizedDelta = (stock.price - existingPos.avgCost) * qty;
-          pf.cash = Math.round(pf.cash + grossAmount);
-          pf.realizedPnl = Math.round(pf.realizedPnl + realizedDelta);
-
-          const leftQty = existingPos.qty - qty;
-          if (leftQty > 0) {
-            pf.holdings[stock.ticker] = {
-              qty: leftQty,
-              avgCost: existingPos.avgCost,
-            };
-          } else {
-            delete pf.holdings[stock.ticker];
-          }
-        }
-
-        const imp = estimateMarketImpact(stock, qty, side);
-        stock.lastDelta = imp.priceAfter - stock.price;
-        stock.price = imp.priceAfter;
-        if (stock.price > stock.high) stock.high = stock.price;
-        if (stock.price < stock.low) stock.low = stock.price;
-        stock.history.push(stock.price);
-        if (stock.history.length > 28) {
-          stock.history.shift();
-        }
-
-        const nowTime = new Date().toLocaleTimeString('id-ID', { hour12: false });
-        pf.history.unshift({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          side,
-          ticker: stock.ticker,
-          qty,
-          execPrice: imp.priceBefore,
-          afterPrice: imp.priceAfter,
-          totalAmount: grossAmount,
-          impactLevel: imp.level,
-          impactPct: imp.signedPct,
-          timeStr: nowTime,
+        acc.cash += total;
+        prev.qty -= qty;
+        if (prev.qty <= 0) delete acc.positions[st.symbol];
+        acc.history.unshift({
+          time: new Date().toLocaleTimeString("id-ID"),
+          side: "JUAL",
+          symbol: st.symbol,
+          total
         });
-        if (pf.history.length > 40) {
-          pf.history.length = 40;
-        }
-
-        appState.selectedTicker = stock.ticker;
-        appState.tradeMarkers.push({
-          ticker: stock.ticker,
-          side,
-          price: imp.priceAfter,
-        });
-        if (appState.tradeMarkers.length > 15) {
-          appState.tradeMarkers.shift();
-        }
-
-        safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
-        persistActivePortfolio();
-
-        if (valMsg) valMsg.textContent = '';
-
-        renderAll();
-        const signPct = imp.signedPct >= 0 ? '+' : '';
-        showToast(
-          `${side === 'buy' ? 'BELI' : 'JUAL'} ${qty} lbr ${stock.ticker} berhasil! Impact ${imp.level} (${signPct}${imp.signedPct.toFixed(2)}%).`,
-          side === 'buy' ? 'success' : 'info'
-        );
+        showToast("Jual " + qty + " " + st.symbol);
       }
 
-      /* ===================================================================
-         F. PORTOFOLIO & RIWAYAT TRANSAKSI
-         =================================================================== */
-      function computePortfolioTotals(pf) {
-        const cash = Number(pf.cash) || 0;
-        let holdingsValue = 0;
-        let unrealizedPnl = 0;
-        const positions = [];
-
-        Object.keys(pf.holdings || {}).forEach((ticker) => {
-          const pos = pf.holdings[ticker];
-          if (!pos || pos.qty <= 0) return;
-          const stock = appState.stocks.find((s) => s.ticker === ticker);
-          const lastPrice = stock ? stock.price : pos.avgCost;
-          const marketValue = Math.round(pos.qty * lastPrice);
-          const costBasis = pos.qty * pos.avgCost;
-          const pnl = Math.round(marketValue - costBasis);
-          const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0;
-
-          holdingsValue += marketValue;
-          unrealizedPnl += pnl;
-
-          positions.push({
-            ticker,
-            qty: pos.qty,
-            avgCost: pos.avgCost,
-            lastPrice,
-            marketValue,
-            pnl,
-            pnlPct,
-          });
-        });
-
-        const netWorth = Math.round(cash + holdingsValue);
-        const totalPnl = Math.round(netWorth - INITIAL_CASH);
-        const totalPnlPct = (totalPnl / INITIAL_CASH) * 100;
-
-        return {
-          cash,
-          holdingsValue,
-          netWorth,
-          realizedPnl: Math.round(Number(pf.realizedPnl) || 0),
-          unrealizedPnl: Math.round(unrealizedPnl),
-          totalPnl,
-          totalPnlPct,
-          positions,
-        };
-      }
-
-      function resetPortfolioToInitial() {
-        const fresh = createDefaultPortfolio();
-        if (appState.currentUser && appState.users[appState.currentUser]) {
-          appState.users[appState.currentUser].portfolio = fresh;
-        } else {
-          appState.guestPortfolio = fresh;
-        }
-        appState.tradeMarkers = [];
-        persistActivePortfolio();
-        renderAll();
-        showToast('Saldo direset ke Rp 100.000, posisi & riwayat dibersihkan.', 'info');
-      }
-
-      function renderPortfolioAndHistory() {
-        const pf = getActivePortfolio();
-        const totals = computePortfolioTotals(pf);
-
-        const cashEl = document.getElementById('pfCashValue');
-        const holdEl = document.getElementById('pfHoldingsValue');
-        const nwEl = document.getElementById('pfNetWorthValue');
-        const totalPnlEl = document.getElementById('pfTotalPnlValue');
-        const realEl = document.getElementById('pfRealizedPnl');
-        const unrealEl = document.getElementById('pfUnrealizedPnl');
-        const tbody = document.getElementById('portfolioTableBody');
-        const histEl = document.getElementById('tradeHistoryList');
-
-        if (cashEl) cashEl.textContent = formatIDR(totals.cash);
-        if (holdEl) holdEl.textContent = formatIDR(totals.holdingsValue);
-        if (nwEl) nwEl.textContent = formatIDR(totals.netWorth);
-
-        if (totalPnlEl) {
-          const sign = totals.totalPnl >= 0 ? '+' : '';
-          totalPnlEl.textContent = `${sign}${formatIDR(totals.totalPnl)} (${sign}${totals.totalPnlPct.toFixed(2)}%)`;
-          totalPnlEl.style.color =
-            totals.totalPnl > 0 ? '#34d399' : totals.totalPnl < 0 ? '#fb7185' : '#e2e8f0';
-        }
-
-        if (realEl) {
-          const rSign = totals.realizedPnl >= 0 ? '+' : '';
-          realEl.textContent = `Realized P&L: ${rSign}${formatIDR(totals.realizedPnl)}`;
-          realEl.style.color = totals.realizedPnl >= 0 ? '#6ee7b7' : '#fda4af';
-        }
-
-        if (unrealEl) {
-          const uSign = totals.unrealizedPnl >= 0 ? '+' : '';
-          unrealEl.textContent = `Unrealized P&L: ${uSign}${formatIDR(totals.unrealizedPnl)}`;
-          unrealEl.style.color = totals.unrealizedPnl >= 0 ? '#67e8f9' : '#fda4af';
-        }
-
-        if (tbody) {
-          if (totals.positions.length === 0) {
-            tbody.innerHTML = `
-              <tr>
-                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:14px;">
-                  Belum ada posisi saham. Gunakan panel Beli Saham di atas untuk mulai trading.
-                </td>
-              </tr>
-            `;
-          } else {
-            tbody.innerHTML = totals.positions
-              .map((p) => {
-                const pSign = p.pnl >= 0 ? '+' : '';
-                const pColor = p.pnl >= 0 ? '#34d399' : '#fb7185';
-                return `
-                  <tr>
-                    <td class="font-mono" style="font-weight:800; color:#ffffff;">${escapeHtml(p.ticker)}</td>
-                    <td class="font-mono">${p.qty}</td>
-                    <td class="font-mono">${formatIDR(p.avgCost)}</td>
-                    <td class="font-mono">${formatIDR(p.lastPrice)}</td>
-                    <td class="font-mono" style="font-weight:700; color:#e2e8f0;">${formatIDR(p.marketValue)}</td>
-                    <td class="font-mono" style="font-weight:700; color:${pColor};">${pSign}${formatIDR(p.pnl)} (${pSign}${p.pnlPct.toFixed(1)}%)</td>
-                  </tr>
-                `;
-              })
-              .join('');
-          }
-        }
-
-        if (histEl) {
-          if (!pf.history || pf.history.length === 0) {
-            histEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Belum ada riwayat transaksi.</div>`;
-          } else {
-            histEl.innerHTML = pf.history
-              .slice(0, 12)
-              .map((item) => {
-                const isBuy = item.side === 'buy';
-                const pct = Number(item.impactPct) || 0;
-                const pctSign = pct >= 0 ? '+' : '';
-                return `
-                  <div class="history-item">
-                    <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                      <span class="pill font-mono ${isBuy ? 'pill-up' : 'pill-down'}" style="font-size:10px; padding:2px 7px;">
-                        ${isBuy ? 'BELI' : 'JUAL'}
-                      </span>
-                      <span class="font-mono" style="font-weight:800; color:#ffffff;">${escapeHtml(item.ticker)}</span>
-                      <span class="font-mono" style="color:var(--text-secondary);">${item.qty} lbr @ ${formatIDR(item.execPrice)}</span>
-                      <span class="font-mono" style="color:#67e8f9;">Total ${formatIDR(item.totalAmount)}</span>
-                    </div>
-                    <div class="font-mono" style="font-size:11px; text-align:right;">
-                      <span style="color:${pct >= 0 ? '#34d399' : '#fb7185'}; font-weight:700;">
-                        Impact ${escapeHtml(item.impactLevel || 'RENDAH')} (${pctSign}${pct.toFixed(2)}%)
-                      </span>
-                      <span style="color:var(--text-muted); margin-left:6px;">${escapeHtml(item.timeStr || '')}</span>
-                    </div>
-                  </div>
-                `;
-              })
-              .join('');
-          }
-        }
-      }
-
-      /* ===================================================================
-         G. MINI GAME ASTRO DODGER (<CANVAS>)
-         =================================================================== */
-      const gameState = {
-        status: 'idle', // 'idle' | 'running' | 'paused' | 'gameover'
-        score: 0,
-        lives: 3,
-        playerX: 0.5,
-        moveLeft: false,
-        moveRight: false,
-        pointerTargetX: null,
-        meteors: [],
-        stars: [],
-        bgDots: [],
-        spawnTimer: 0,
-        starTimer: 0,
-        lastFrameTime: 0,
-      };
-
-      function initGameBgDots() {
-        const dots = [];
-        for (let i = 0; i < 36; i += 1) {
-          dots.push({
-            x: Math.random(),
-            y: Math.random(),
-            r: 0.8 + Math.random() * 1.6,
-            speed: 0.06 + Math.random() * 0.14,
-          });
-        }
-        gameState.bgDots = dots;
-      }
-
-      function syncGameHud() {
-        const scoreEl = document.getElementById('gameScoreValue');
-        const livesEl = document.getElementById('gameLivesValue');
-        const hsEl = document.getElementById('gameHighScoreValue');
-        const pauseBtn = document.getElementById('gamePauseBtn');
-        const overlay = document.getElementById('gameOverlay');
-        const overlayTitle = document.getElementById('gameOverlayTitle');
-        const overlayDesc = document.getElementById('gameOverlayDesc');
-        const overlayBtn = document.getElementById('gameOverlayActionBtn');
-
-        const bestScore = getActiveHighScore();
-
-        if (scoreEl) scoreEl.textContent = String(gameState.score);
-        if (livesEl) livesEl.textContent = String(Math.max(0, gameState.lives));
-        if (hsEl) hsEl.textContent = String(bestScore);
-
-        if (pauseBtn) {
-          pauseBtn.disabled = gameState.status !== 'running' && gameState.status !== 'paused';
-          pauseBtn.textContent = gameState.status === 'paused' ? 'Lanjut' : 'Jeda';
-        }
-
-        if (overlay) {
-          const showOverlay = gameState.status === 'idle' || gameState.status === 'gameover';
-          overlay.classList.toggle('hidden', !showOverlay);
-
-          if (gameState.status === 'gameover') {
-            if (overlayTitle) overlayTitle.textContent = 'Game Over!';
-            if (overlayDesc) {
-              overlayDesc.textContent = `Skor akhir kamu: ${gameState.score} • High Score: ${bestScore}. Siap main lagi?`;
-            }
-            if (overlayBtn) overlayBtn.textContent = 'Main Lagi';
-          } else if (gameState.status === 'idle') {
-            if (overlayTitle) overlayTitle.textContent = 'Astro Dodger';
-            if (overlayDesc) {
-              overlayDesc.textContent = 'Hindari meteor merah & kumpulkan bintang energi (+15 poin).';
-            }
-            if (overlayBtn) overlayBtn.textContent = 'Mulai Main';
-          }
-        }
-      }
-
-      function startAstroGame() {
-        gameState.status = 'running';
-        gameState.score = 0;
-        gameState.lives = 3;
-        gameState.playerX = 0.5;
-        gameState.pointerTargetX = null;
-        gameState.meteors = [];
-        gameState.stars = [];
-        gameState.spawnTimer = 0.25;
-        gameState.starTimer = 0.6;
-        gameState.lastFrameTime = performance.now();
-        syncGameHud();
-      }
-
-      function togglePauseAstroGame() {
-        if (gameState.status === 'running') {
-          gameState.status = 'paused';
-          showToast('Game dijeda.', 'info');
-        } else if (gameState.status === 'paused') {
-          gameState.status = 'running';
-          gameState.lastFrameTime = performance.now();
-          showToast('Game dilanjutkan!', 'info');
-        }
-        syncGameHud();
-      }
-
-      function stepAstroGame(dt) {
-        const clampedDt = Math.min(0.05, Math.max(0, dt));
-
-        gameState.bgDots.forEach((d) => {
-          d.y += d.speed * clampedDt;
-          if (d.y > 1.05) {
-            d.y = -0.05;
-            d.x = Math.random();
-          }
-        });
-
-        if (gameState.status !== 'running') return;
-
-        const moveSpeed = 0.85;
-        if (gameState.moveLeft && !gameState.moveRight) {
-          gameState.playerX -= moveSpeed * clampedDt;
-          gameState.pointerTargetX = null;
-        } else if (gameState.moveRight && !gameState.moveLeft) {
-          gameState.playerX += moveSpeed * clampedDt;
-          gameState.pointerTargetX = null;
-        } else if (gameState.pointerTargetX !== null) {
-          const diff = gameState.pointerTargetX - gameState.playerX;
-          gameState.playerX += diff * Math.min(1, clampedDt * 14);
-        }
-
-        gameState.playerX = Math.max(0.08, Math.min(0.92, gameState.playerX));
-
-        gameState.spawnTimer -= clampedDt;
-        if (gameState.spawnTimer <= 0) {
-          const speedBoost = Math.min(0.45, gameState.score * 0.0015);
-          gameState.meteors.push({
-            x: 0.08 + Math.random() * 0.84,
-            y: -0.08,
-            r: 0.032 + Math.random() * 0.018,
-            vy: 0.34 + Math.random() * 0.22 + speedBoost,
-          });
-          gameState.spawnTimer = Math.max(0.32, 0.72 - Math.min(0.32, gameState.score * 0.0012));
-        }
-
-        gameState.starTimer -= clampedDt;
-        if (gameState.starTimer <= 0) {
-          gameState.stars.push({
-            x: 0.1 + Math.random() * 0.8,
-            y: -0.06,
-            r: 0.028,
-            vy: 0.28 + Math.random() * 0.14,
-          });
-          gameState.starTimer = 1.15 + Math.random() * 0.55;
-        }
-
-        const playerY = 0.86;
-        const playerHitR = 0.055;
-
-        for (let i = gameState.meteors.length - 1; i >= 0; i -= 1) {
-          const m = gameState.meteors[i];
-          m.y += m.vy * clampedDt;
-
-          const dx = m.x - gameState.playerX;
-          const dy = m.y - playerY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < m.r + playerHitR) {
-            gameState.meteors.splice(i, 1);
-            gameState.lives -= 1;
-            setActiveHighScore(gameState.score);
-            syncGameHud();
-
-            if (gameState.lives <= 0) {
-              gameState.status = 'gameover';
-              setActiveHighScore(gameState.score);
-              syncGameHud();
-              showToast(`Game Over! Skor akhir: ${gameState.score}`, 'error');
-              return;
-            }
-            showToast(`Tertabrak meteor! Sisa nyawa: ${gameState.lives}`, 'error');
-            continue;
-          }
-
-          if (m.y > 1.12) {
-            gameState.meteors.splice(i, 1);
-            gameState.score += 2;
-            setActiveHighScore(gameState.score);
-            syncGameHud();
-          }
-        }
-
-        for (let j = gameState.stars.length - 1; j >= 0; j -= 1) {
-          const s = gameState.stars[j];
-          s.y += s.vy * clampedDt;
-
-          const dx = s.x - gameState.playerX;
-          const dy = s.y - playerY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < s.r + playerHitR + 0.01) {
-            gameState.stars.splice(j, 1);
-            gameState.score += 15;
-            setActiveHighScore(gameState.score);
-            syncGameHud();
-            continue;
-          }
-
-          if (s.y > 1.12) {
-            gameState.stars.splice(j, 1);
-          }
-        }
-      }
-
-      function renderAstroGame() {
-        const canvas = document.getElementById('astroGameCanvas');
-        const wrap = document.getElementById('gameStageWrap');
-        if (!canvas || !wrap) return;
-
-        const rect = wrap.getBoundingClientRect();
-        const width = Math.max(240, Math.floor(rect.width));
-        const height = Math.max(220, Math.floor(rect.height));
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.save();
-        ctx.scale(dpr, dpr);
-
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-        bgGrad.addColorStop(0, '#050814');
-        bgGrad.addColorStop(1, '#0d152a');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        gameState.bgDots.forEach((d) => {
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
-          ctx.beginPath();
-          ctx.arc(d.x * width, d.y * height, d.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        gameState.stars.forEach((s) => {
-          const sx = s.x * width;
-          const sy = s.y * height;
-          const sr = Math.max(8, s.r * Math.min(width, height));
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(sx - sr * 0.25, sy - sr * 0.25, sr * 0.35, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        gameState.meteors.forEach((m) => {
-          const mx = m.x * width;
-          const my = m.y * height;
-          const mr = Math.max(10, m.r * Math.min(width, height));
-          ctx.fillStyle = '#f43f5e';
-          ctx.beginPath();
-          ctx.arc(mx, my, mr, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(255, 228, 230, 0.32)';
-          ctx.beginPath();
-          ctx.arc(mx - mr * 0.28, my - mr * 0.25, mr * 0.3, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        const px = gameState.playerX * width;
-        const py = 0.86 * height;
-        const shipW = Math.max(28, Math.min(44, width * 0.065));
-        const shipH = Math.max(24, Math.min(36, height * 0.095));
-
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.moveTo(px, py - shipH * 0.65);
-        ctx.lineTo(px + shipW * 0.55, py + shipH * 0.5);
-        ctx.lineTo(px, py + shipH * 0.25);
-        ctx.lineTo(px - shipW * 0.55, py + shipH * 0.5);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#a5f3fc';
-        ctx.beginPath();
-        ctx.arc(px, py - shipH * 0.05, shipW * 0.16, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      function gameAnimationLoop(now) {
-        const dt = gameState.lastFrameTime ? (now - gameState.lastFrameTime) / 1000 : 0;
-        gameState.lastFrameTime = now;
-        stepAstroGame(dt);
-        renderAstroGame();
-        requestAnimationFrame(gameAnimationLoop);
-      }
-
-      function bindEvents() {
-        const openAuthBtn = document.getElementById('openAuthBtn');
-        const closeAuthBtn = document.getElementById('closeAuthModalBtn');
-        const logoutBtn = document.getElementById('logoutBtn');
-        const tabLoginBtn = document.getElementById('tabLoginBtn');
-        const tabRegBtn = document.getElementById('tabRegisterBtn');
-        const authForm = document.getElementById('authForm');
-
-        if (openAuthBtn) {
-          openAuthBtn.addEventListener('click', () => openAuthModal('login'));
-        }
-        if (closeAuthBtn) {
-          closeAuthBtn.addEventListener('click', closeAuthModal);
-        }
-        if (logoutBtn) {
-          logoutBtn.addEventListener('click', logoutAccount);
-        }
-        if (tabLoginBtn) {
-          tabLoginBtn.addEventListener('click', () => openAuthModal('login'));
-        }
-        if (tabRegBtn) {
-          tabRegBtn.addEventListener('click', () => openAuthModal('register'));
-        }
-        if (authForm) {
-          authForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const uInput = document.getElementById('authUsernameInput');
-            const pInput = document.getElementById('authPasswordInput');
-            loginOrCreateFreeAccount(uInput ? uInput.value : '', pInput ? pInput.value : '', authMode);
-          });
-        }
-
-        document.querySelectorAll('[data-demo-user]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const demoName = btn.getAttribute('data-demo-user') || 'Raka';
-            const demoPass = demoName.toLowerCase() === 'zeton' ? 'kingtelkomsel' : 'demo123';
-            loginOrCreateFreeAccount(demoName, demoPass, 'login');
-          });
-        });
-
-        const watchlistEl = document.getElementById('watchlistContainer');
-        if (watchlistEl) {
-          watchlistEl.addEventListener('click', (e) => {
-            const row = e.target.closest('.watchlist-row');
-            if (!row) return;
-            const ticker = row.getAttribute('data-ticker');
-            if (!ticker) return;
-            appState.selectedTicker = ticker;
-            syncTradeStockSelect();
-            renderWatchlist();
-            renderStockChart();
-            renderTradeAndImpactPanel();
-          });
-        }
-
-        document.querySelectorAll('.tf-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const tf = btn.getAttribute('data-tf') || 'LIVE';
-            appState.timeframe = tf;
-            document.querySelectorAll('.tf-btn').forEach((b) => b.classList.toggle('active', b === btn));
-            renderStockChart();
-          });
-        });
-
-        const chartWrap = document.getElementById('stockChartWrap');
-        if (chartWrap) {
-          chartWrap.addEventListener('mousemove', handleChartPointerMove);
-          chartWrap.addEventListener('touchmove', handleChartPointerMove, { passive: true });
-          chartWrap.addEventListener('mouseleave', hideChartTooltip);
-          chartWrap.addEventListener('touchend', hideChartTooltip);
-        }
-
-        const sideBuyBtn = document.getElementById('sideBuyBtn');
-        const sideSellBtn = document.getElementById('sideSellBtn');
-        const tradeSel = document.getElementById('tradeStockSelect');
-        const tradeQtyInput = document.getElementById('tradeQtyInput');
-        const execTradeBtn = document.getElementById('executeTradeBtn');
-        const resetPfBtn = document.getElementById('resetPortfolioBtn');
-
-        if (sideBuyBtn) {
-          sideBuyBtn.addEventListener('click', () => setTradeSide('buy'));
-        }
-        if (sideSellBtn) {
-          sideSellBtn.addEventListener('click', () => setTradeSide('sell'));
-        }
-        if (tradeSel) {
-          tradeSel.addEventListener('change', () => {
-            appState.selectedTicker = tradeSel.value;
-            renderWatchlist();
-            renderStockChart();
-            renderTradeAndImpactPanel();
-          });
-        }
-        if (tradeQtyInput) {
-          tradeQtyInput.addEventListener('input', renderTradeAndImpactPanel);
-        }
-        document.querySelectorAll('[data-preset]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const preset = btn.getAttribute('data-preset') || '25';
-            applyPresetQuantity(preset);
-          });
-        });
-        if (execTradeBtn) {
-          execTradeBtn.addEventListener('click', () => {
-            const tVal = tradeSel ? tradeSel.value : appState.selectedTicker;
-            const qVal = tradeQtyInput ? tradeQtyInput.value : 1;
-            executeTrade(tVal, qVal, appState.tradeSide);
-          });
-        }
-        if (resetPfBtn) {
-          resetPfBtn.addEventListener('click', resetPortfolioToInitial);
-        }
-
-        const overlayActionBtn = document.getElementById('gameOverlayActionBtn');
-        const restartBtn = document.getElementById('gameRestartBtn');
-        const pauseBtn = document.getElementById('gamePauseBtn');
-        const leftBtn = document.getElementById('touchLeftBtn');
-        const rightBtn = document.getElementById('touchRightBtn');
-        const gameStage = document.getElementById('gameStageWrap');
-        const ownerSel = document.getElementById('ownerStockSelect');
-        const ownerApplyBtn = document.getElementById('ownerApplyPriceBtn');
-        const ownerUpBtn = document.getElementById('ownerPushUpBtn');
-        const ownerDownBtn = document.getElementById('ownerPushDownBtn');
-
-        if (overlayActionBtn) {
-          overlayActionBtn.addEventListener('click', startAstroGame);
-        }
-        if (ownerSel) {
-          ownerSel.addEventListener('change', () => {
-            const chosen = appState.stocks.find((s) => s.ticker === ownerSel.value);
-            const priceInput = document.getElementById('ownerNewPriceInput');
-            if (chosen) {
-              appState.selectedTicker = chosen.ticker;
-              if (priceInput) priceInput.value = String(chosen.price);
-              renderWatchlist();
-              renderStockChart();
-              renderTradeAndImpactPanel();
-            }
-          });
-        }
-        if (ownerApplyBtn) {
-          ownerApplyBtn.addEventListener('click', applyOwnerStockPrice);
-        }
-        if (ownerUpBtn) {
-          ownerUpBtn.addEventListener('click', () => nudgeOwnerStock(2.0));
-        }
-        if (ownerDownBtn) {
-          ownerDownBtn.addEventListener('click', () => nudgeOwnerStock(-2.0));
-        }
-        if (restartBtn) {
-          restartBtn.addEventListener('click', startAstroGame);
-        }
-        if (pauseBtn) {
-          pauseBtn.addEventListener('click', togglePauseAstroGame);
-        }
-
-        if (leftBtn) {
-          leftBtn.addEventListener('mousedown', () => {
-            gameState.moveLeft = true;
-          });
-          leftBtn.addEventListener('mouseup', () => {
-            gameState.moveLeft = false;
-          });
-          leftBtn.addEventListener('mouseleave', () => {
-            gameState.moveLeft = false;
-          });
-          leftBtn.addEventListener(
-            'touchstart',
-            (e) => {
-              e.preventDefault();
-              gameState.moveLeft = true;
-            },
-            { passive: false }
-          );
-          leftBtn.addEventListener('touchend', () => {
-            gameState.moveLeft = false;
-          });
-        }
-
-        if (rightBtn) {
-          rightBtn.addEventListener('mousedown', () => {
-            gameState.moveRight = true;
-          });
-          rightBtn.addEventListener('mouseup', () => {
-            gameState.moveRight = false;
-          });
-          rightBtn.addEventListener('mouseleave', () => {
-            gameState.moveRight = false;
-          });
-          rightBtn.addEventListener(
-            'touchstart',
-            (e) => {
-              e.preventDefault();
-              gameState.moveRight = true;
-            },
-            { passive: false }
-          );
-          rightBtn.addEventListener('touchend', () => {
-            gameState.moveRight = false;
-          });
-        }
-
-        if (gameStage) {
-          const updatePointerX = (clientX) => {
-            const rect = gameStage.getBoundingClientRect();
-            if (rect.width <= 0) return;
-            gameState.pointerTargetX = Math.max(0.08, Math.min(0.92, (clientX - rect.left) / rect.width));
-          };
-
-          gameStage.addEventListener('mousemove', (e) => {
-            if (gameState.status === 'running') updatePointerX(e.clientX);
-          });
-          gameStage.addEventListener(
-            'touchmove',
-            (e) => {
-              if (e.touches && e.touches[0] && gameState.status === 'running') {
-                updatePointerX(e.touches[0].clientX);
-              }
-            },
-            { passive: true }
-          );
-          gameStage.addEventListener(
-            'touchstart',
-            (e) => {
-              if (e.touches && e.touches[0] && gameState.status === 'running') {
-                updatePointerX(e.touches[0].clientX);
-              }
-            },
-            { passive: true }
-          );
-        }
-
-        window.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-            gameState.moveLeft = true;
-          } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-            gameState.moveRight = true;
-          }
-        });
-
-        window.addEventListener('keyup', (e) => {
-          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-            gameState.moveLeft = false;
-          } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-            gameState.moveRight = false;
-          }
-        });
-
-        window.addEventListener('resize', () => {
-          renderStockChart();
-          renderAstroGame();
-        });
-      }
-
-      /* ===================================================================
-         INISIALISASI SAAT HALAMAN DIMUAT
-         =================================================================== */
-      window.addEventListener('DOMContentLoaded', () => {
-        initGameBgDots();
-        bindEvents();
-        renderAll();
-
-        // Jam real-time & hitung mundur siklus impact tiap 1 detik
-        setInterval(() => {
-          updateLiveClock();
-          updateImpactCountdownLabel();
-        }, 1000);
-
-        // Sinkronisasi pergerakan adil seragam tiap 2 detik & siklus impact 5 detik
-        syncFairMarketByClock(true);
-        setInterval(() => syncFairMarketByClock(false), 1000);
-
-        gameState.lastFrameTime = performance.now();
-        requestAnimationFrame(gameAnimationLoop);
+      if (acc.history.length > 20) acc.history.pop();
+      saveState();
+      renderAll();
+    }
+
+    function applyOwnerStockPrice() {
+      if (!isOwner()) return;
+      const sym = document.getElementById("ownerStockSelect").value;
+      const val = Math.max(100, Math.round(Number(document.getElementById("ownerPriceInput").value) || 0));
+      const target = state.stocks.find((s) => s.symbol === sym);
+      if (!target || !val) return;
+      target.price = val;
+      target.history.push(val);
+      if (target.history.length > 40) target.history.shift();
+      saveState();
+      showToast("Harga " + sym + " diubah ke " + formatRupiah(val));
+      renderAll();
+    }
+
+    function nudgeOwnerMarket(delta) {
+      if (!isOwner()) return;
+      state.ownerBias = delta;
+      state.stocks.forEach((st) => {
+        st.price = Math.max(100, Math.round(st.price * (1 + delta)));
+        st.history.push(st.price);
+        if (st.history.length > 40) st.history.shift();
       });
-    </script>
-  </body>
+      saveState();
+      showToast("Arah pasar diatur (" + (delta > 0 ? "+2%" : "-2%") + ")");
+      renderAll();
+    }
+
+    function clearOwnerOverride() {
+      if (!isOwner()) return;
+      state.ownerBias = null;
+      saveState();
+      showToast("Kunci arah dilepas, kembali ke siklus normal");
+      renderAll();
+    }
+
+    const gameCanvas = document.getElementById("gameCanvas");
+    const gameCtx = gameCanvas ? gameCanvas.getContext("2d") : null;
+    const astro = {
+      x: 160,
+      y: 195,
+      r: 12,
+      dir: 0,
+      obstacles: [],
+      score: 0,
+      running: true,
+      paused: false
+    };
+
+    function moveAstroDir(d) {
+      astro.dir = d;
+    }
+
+    function startAstroGame() {
+      astro.x = (gameCanvas ? gameCanvas.width : 320) / 2;
+      astro.obstacles = [];
+      astro.score = 0;
+      astro.running = true;
+      astro.paused = false;
+      renderGameScore();
+    }
+
+    function togglePauseAstroGame() {
+      if (!astro.running) return;
+      astro.paused = !astro.paused;
+      showToast(astro.paused ? "Game dijeda" : "Game dilanjutkan");
+    }
+
+    function renderGameScore() {
+      const acc = ensureUser(state.currentUser);
+      document.getElementById("gameScoreLabel").textContent =
+        "Skor: " + astro.score + " | Best: " + (acc.bestScore || 0);
+    }
+
+    function stepAstroGame() {
+      if (!gameCtx) return;
+      if (gameCanvas.width !== gameCanvas.clientWidth) {
+        gameCanvas.width = Math.max(280, gameCanvas.clientWidth);
+        gameCanvas.height = 230;
+        astro.y = gameCanvas.height - 28;
+      }
+
+      if (astro.running && !astro.paused) {
+        astro.x += astro.dir * 4.5;
+        astro.x = Math.max(astro.r + 6, Math.min(gameCanvas.width - astro.r - 6, astro.x));
+
+        if (Math.random() < 0.045) {
+          astro.obstacles.push({
+            x: Math.random() * (gameCanvas.width - 24) + 12,
+            y: -12,
+            r: 10,
+            vy: 2.6 + Math.min(3.5, astro.score * 0.04)
+          });
+        }
+
+        for (let i = astro.obstacles.length - 1; i >= 0; i--) {
+          const ob = astro.obstacles[i];
+          ob.y += ob.vy;
+          const dx = ob.x - astro.x;
+          const dy = ob.y - astro.y;
+          if (Math.hypot(dx, dy) < ob.r + astro.r - 2) {
+            astro.running = false;
+            const acc = ensureUser(state.currentUser);
+            if (astro.score > (acc.bestScore || 0)) {
+              acc.bestScore = astro.score;
+              saveState();
+            }
+            showToast("Game berakhir! Skor: " + astro.score);
+          }
+          if (ob.y > gameCanvas.height + 20) {
+            astro.obstacles.splice(i, 1);
+            astro.score += 1;
+            const acc = ensureUser(state.currentUser);
+            if (astro.score > (acc.bestScore || 0)) {
+              acc.bestScore = astro.score;
+              saveState();
+            }
+          }
+        }
+        renderGameScore();
+      }
+
+      gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+      gameCtx.fillStyle = "#38bdf8";
+      gameCtx.beginPath();
+      gameCtx.arc(astro.x, astro.y, astro.r, 0, Math.PI * 2);
+      gameCtx.fill();
+
+      gameCtx.fillStyle = "#f97316";
+      astro.obstacles.forEach((ob) => {
+        gameCtx.beginPath();
+        gameCtx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2);
+        gameCtx.fill();
+      });
+
+      if (!astro.running) {
+        gameCtx.fillStyle = "#f8fafc";
+        gameCtx.font = "bold 16px system-ui";
+        gameCtx.textAlign = "center";
+        gameCtx.fillText("Game Over — Klik Mulai / Ulang", gameCanvas.width / 2, gameCanvas.height / 2);
+      }
+    }
+
+    function renderStockChart() {
+      const canvas = document.getElementById("stockChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = Math.max(280, canvas.clientWidth);
+      canvas.height = 220;
+
+      const st = getSelectedStock();
+      const hist = st.history && st.history.length ? st.history : [st.price];
+      const minV = Math.min(...hist);
+      const maxV = Math.max(...hist);
+      const span = Math.max(1, maxV - minV);
+      const isUp = hist[hist.length - 1] >= hist[0];
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = isUp ? "#22c55e" : "#ef4444";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+
+      hist.forEach((val, idx) => {
+        const x = (idx / Math.max(1, hist.length - 1)) * (canvas.width - 28) + 14;
+        const y = canvas.height - 18 - ((val - minV) / span) * (canvas.height - 40);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function renderClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString("id-ID");
+      document.getElementById("clockDate").textContent = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      const impact = getActiveImpact();
+      const sign = impact.factor >= 0 ? "+" : "";
+      document.getElementById("impactBadge").textContent =
+        "Impact: " + sign + (impact.factor * 100).toFixed(1) + "%";
+      document.getElementById("impactTimerText").textContent =
+        impact.label + " • Siklus berikut dalam " + impact.rem + " detik";
+    }
+
+    function renderAll() {
+      const acc = ensureUser(state.currentUser);
+      const ownerActive = isOwner();
+
+      document.getElementById("greetingText").textContent =
+        "Halo, " + state.currentUser + (ownerActive ? " (Owner)" : "");
+      document.getElementById("activeUserSub").textContent =
+        "Akun aktif: " + state.currentUser + (ownerActive ? " • Kontrol penuh saham aktif" : " • Mode standar");
+
+      const tabsEl = document.getElementById("stockTabs");
+      tabsEl.innerHTML = "";
+      state.stocks.forEach((st) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "stock-btn" + (st.symbol === state.selectedSymbol ? " active" : "");
+        btn.textContent = st.symbol + " (" + formatRupiah(st.price) + ")";
+        btn.onclick = () => selectStock(st.symbol);
+        tabsEl.appendChild(btn);
+      });
+
+      const st = getSelectedStock();
+      const diffPct = (((st.price - st.open) / Math.max(1, st.open)) * 100).toFixed(2);
+      document.getElementById("selectedStockTitle").textContent = st.symbol;
+      document.getElementById("selectedStockSub").textContent = st.name;
+      document.getElementById("selectedStockPrice").textContent = formatRupiah(st.price);
+      const chgEl = document.getElementById("selectedStockChange");
+      chgEl.textContent = (Number(diffPct) >= 0 ? "+" : "") + diffPct + "% dari awal";
+      chgEl.className = Number(diffPct) >= 0 ? "up" : "down";
+
+      const qty = Math.max(1, Math.floor(Number(document.getElementById("orderQty").value) || 1));
+      document.getElementById("orderEstimate").textContent =
+        "Estimasi biaya: " + formatRupiah(st.price * qty);
+
+      let holdingsVal = 0;
+      const posBody = document.getElementById("positionsBody");
+      const posKeys = Object.keys(acc.positions || {});
+      if (!posKeys.length) {
+        posBody.innerHTML = '<tr><td colspan="4" class="muted">Belum ada saham dimiliki</td></tr>';
+      } else {
+        posBody.innerHTML = "";
+        posKeys.forEach((sym) => {
+          const item = acc.positions[sym];
+          const curStock = state.stocks.find((s) => s.symbol === sym) || st;
+          const val = item.qty * curStock.price;
+          holdingsVal += val;
+          posBody.innerHTML +=
+            "<tr><td>" + sym + "</td><td>" + item.qty + "</td><td>" +
+            formatRupiah(item.avgPrice) + "</td><td>" + formatRupiah(val) + "</td></tr>";
+        });
+      }
+
+      const netWorth = acc.cash + holdingsVal;
+      const pnl = netWorth - INITIAL_CASH;
+      const pnlPct = ((pnl / INITIAL_CASH) * 100).toFixed(2);
+
+      document.getElementById("statCash").textContent = formatRupiah(acc.cash);
+      document.getElementById("statHoldings").textContent = formatRupiah(holdingsVal);
+      document.getElementById("statNetWorth").textContent = formatRupiah(netWorth);
+      const pnlEl = document.getElementById("statPnl");
+      pnlEl.textContent = (pnl >= 0 ? "+" : "") + formatRupiah(pnl) + " (" + pnlPct + "%)";
+      pnlEl.className = "stat-val " + (pnl >= 0 ? "up" : "down");
+
+      const histBody = document.getElementById("historyBody");
+      if (!acc.history || !acc.history.length) {
+        histBody.innerHTML = '<tr><td colspan="4" class="muted">Belum ada transaksi</td></tr>';
+      } else {
+        histBody.innerHTML = acc.history
+          .map((h) => "<tr><td>" + h.time + "</td><td>" + h.side + "</td><td>" + h.symbol + "</td><td>" + formatRupiah(h.total) + "</td></tr>")
+          .join("");
+      }
+
+      const ownerBox = document.getElementById("ownerControlBox");
+      if (ownerActive) {
+        ownerBox.classList.remove("hidden");
+        const sel = document.getElementById("ownerStockSelect");
+        sel.innerHTML = state.stocks
+          .map((s) => '<option value="' + s.symbol + '">' + s.symbol + " (" + formatRupiah(s.price) + ")</option>")
+          .join("");
+        sel.value = st.symbol;
+      } else {
+        ownerBox.classList.add("hidden");
+      }
+
+      renderClock();
+      renderStockChart();
+      renderGameScore();
+    }
+
+    document.getElementById("orderQty").addEventListener("input", renderAll);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") astro.dir = -1;
+      if (e.key === "ArrowRight") astro.dir = 1;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") astro.dir = 0;
+    });
+
+    setInterval(() => {
+      syncFairMarketTicks();
+      renderAll();
+    }, 1000);
+
+    setInterval(stepAstroGame, 30);
+
+    renderAll();
+  </script>
+</body>
 </html>
