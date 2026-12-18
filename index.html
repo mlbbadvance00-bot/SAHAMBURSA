@@ -1,4 +1,4 @@
-<SAHAMBURSA>
+<BURSASAHAM>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -1114,10 +1114,10 @@
             <strong id="headerAccountName">Tamu</strong>
           </div>
           <div class="sync-pill font-mono" id="syncStatusBadge" title="Status sinkronisasi saham lintas perangkat">
+          <div class="sync-pill font-mono" id="syncStatusBadge" title="Status sinkronisasi saham otomatis">
             <span class="sync-dot" id="syncStatusDot" aria-hidden="true"></span>
-            <span id="syncStatusText">Sinkron Lokal</span>
+            <span id="syncStatusText">Sinkron Otomatis</span>
           </div>
-          <button type="button" id="openRoomSettingsBtn" class="btn btn-ghost btn-sm">Room &amp; Koneksi</button>
           <button type="button" id="openAuthBtn" class="btn btn-primary btn-sm">Login / Buat Akun</button>
           <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden">Keluar</button>
         </div>
@@ -1343,8 +1343,8 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:12px;">
-          <span class="font-mono" id="pfRealizedPnl">Realized P&amp;L: Rp 0</span>
-          <span class="font-mono" id="pfUnrealizedPnl">Unrealized P&amp;L: Rp 0</span>
+          <span class="font-mono" id="pfRealizedPnl">Realized P&L: Rp 0</span>
+          <span class="font-mono" id="pfUnrealizedPnl">Unrealized P&L: Rp 0</span>
         </div>
 
         <div class="table-wrap">
@@ -1412,14 +1412,13 @@
         <div class="owner-game-panel hidden" id="ownerGameStockPanel">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="owner-badge">Akun Owner Game</span>
-              <strong style="font-size:13px;">Kontrol Real-Time Perangkat Owner</strong>
+              <span class="owner-badge">Kontrol Owner</span>
+              <strong style="font-size:13px;">Pengaturan Pasar &amp; Akun</strong>
             </div>
-            <span class="pill pill-impact font-mono" id="ownerActiveRoomPill">Room: ROOM-UTAMA</span>
           </div>
 
           <p style="margin:0; font-size:12px; color:var(--text-secondary);" id="ownerStatusNote">
-            Mode <strong>Owner</strong> aktif: ubah harga saham pilihan atau dorong arah pergerakan langsung ke perangkat lain.
+            Kontrol owner aktif: atur harga atau arah pergerakan saham yang tersinkronisasi secara otomatis.
           </p>
 
           <div id="ownerStockControls" style="display:flex; flex-direction:column; gap:10px;">
@@ -1437,96 +1436,36 @@
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
               <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary); cursor:pointer;">
                 <input type="checkbox" id="ownerFullLockCheckbox" checked />
-                <span><strong>Kontrol Penuh Perangkat Owner</strong> (kunci &amp; siarkan arah saham ke perangkat di Room yang sama)</span>
+                <span><strong>Kunci Arah Pasar Otomatis</strong> (siarkan arah pergerakan saham ke semua pengunjung)</span>
               </label>
-              <button type="button" id="ownerOpenRoomBtn" class="btn btn-ghost btn-sm">Atur Room / Endpoint</button>
             </div>
 
             <div class="preset-row">
               <button type="button" id="ownerApplyPriceBtn" class="btn btn-primary btn-sm">Simpan &amp; Siarkan Harga</button>
               <button type="button" id="ownerPushUpBtn" class="btn btn-buy btn-sm">Dorong Naik (+2.0%)</button>
               <button type="button" id="ownerPushDownBtn" class="btn btn-sell btn-sm">Dorong Turun (-2.0%)</button>
-              <button type="button" id="ownerResetFairBtn" class="btn btn-ghost btn-sm">Kembali Mode Adil / Lepas Kontrol</button>
+              <button type="button" id="ownerResetFairBtn" class="btn btn-ghost btn-sm">Kembali Mode Seimbang</button>
             </div>
 
-            <!-- MANAJEMEN & PENGHAPUSAN AKUN LINTAS PERANGKAT OLEH OWNER -->
+            <!-- MANAJEMEN & PENGHAPUSAN AKUN OLEH OWNER -->
             <div class="owner-accounts-box" id="ownerAccountManagerBox">
               <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
                 <div>
-                  <strong style="font-size:13px; color:#ffffff;">Manajemen Akun Lintas Perangkat</strong>
+                  <strong style="font-size:13px; color:#ffffff;">Manajemen Akun Terdaftar</strong>
                   <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-                    Lihat akun terdaftar dari perangkat lain &amp; hapus akun secara tersinkronisasi (akun owner <code>zeton</code> tidak bisa dihapus).
+                    Kelola akun terdaftar dan hapus akun secara otomatis tersinkronisasi (akun owner dilindungi).
                   </div>
                 </div>
                 <button type="button" id="ownerSyncAccountsBtn" class="btn btn-ghost btn-sm font-mono">Sinkronkan Akun</button>
               </div>
 
               <div class="owner-account-list" id="ownerAccountsList">
-                <div style="font-size:12px; color:var(--text-muted);">Belum ada akun terdaftar selain owner.</div>
+                <div style="font-size:12px; color:var(--text-muted);">Belum ada akun terdaftar.</div>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </div>
-
-    <!-- MODAL PENGATURAN ROOM & KONEKSI LINTAS PERANGKAT -->
-    <div id="roomModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
-      <div class="modal-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <h2 id="roomModalTitle" style="margin:0; font-size:18px; font-weight:800;">Room &amp; Koneksi Lintas Perangkat</h2>
-          <button type="button" id="closeRoomModalBtn" class="btn btn-ghost btn-sm">Tutup</button>
-        </div>
-
-        <p style="margin:0; font-size:12px; color:var(--text-muted); line-height:1.45;">
-          Samakan <strong>Room / Channel ID</strong> di perangkat owner dan perangkat pemain/tamu agar perubahan harga &amp; arah saham tersinkronisasi.
-        </p>
-
-        <div class="owner-room-box">
-          <div>
-            <label for="roomIdInput" class="field-label">Room / Channel ID Bersama</label>
-            <input type="text" id="roomIdInput" class="input-control font-mono" placeholder="Contoh: ROOM-UTAMA" maxlength="32" />
-          </div>
-
-          <div>
-            <label for="syncTransportSelect" class="field-label">Jalur Sinkronisasi Utama</label>
-            <select id="syncTransportSelect" class="input-control">
-              <option value="auto">Otomatis (Cloud / WebSocket / Tab + Polling)</option>
-              <option value="rtdb">Firebase Realtime Database (.json REST + Stream)</option>
-              <option value="firestore">Firestore REST API</option>
-              <option value="websocket">WebSocket Relay (ws:// atau wss://)</option>
-              <option value="local">Lokal / Lintas Tab + Polling</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="syncEndpointInput" class="field-label">URL Endpoint / Base URL (Opsional untuk Lintas Jaringan)</label>
-            <input
-              type="text"
-              id="syncEndpointInput"
-              class="input-control font-mono"
-              placeholder="Contoh: https://projek-mu.firebaseio.com atau wss://relay.example.com"
-            />
-          </div>
-
-          <div>
-            <label for="syncApiKeyInput" class="field-label">API Key / Token Opsional (Untuk Firestore REST)</label>
-            <input
-              type="password"
-              id="syncApiKeyInput"
-              class="input-control font-mono"
-              placeholder="Opsional bila memakai Firestore REST"
-            />
-          </div>
-        </div>
-
-        <div id="roomModalMsg" class="validation-msg"></div>
-
-        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-          <button type="button" id="reconnectSyncBtn" class="btn btn-ghost btn-sm">Hubungkan Ulang</button>
-          <button type="button" id="saveRoomSettingsBtn" class="btn btn-primary btn-sm">Simpan &amp; Terapkan Room</button>
-        </div>
-      </div>
     </div>
 
     <!-- MODAL LOGIN & BUAT AKUN BEBAS -->
@@ -1562,13 +1501,12 @@
         <div>
           <div class="field-label">Masuk Cepat Akun Demo:</div>
           <div class="demo-row">
-            <button type="button" class="btn btn-ghost btn-sm" data-demo-user="zeton">Owner (zeton)</button>
             <button type="button" class="btn btn-ghost btn-sm" data-demo-user="Raka">Raka</button>
             <button type="button" class="btn btn-ghost btn-sm" data-demo-user="Nadia">Nadia</button>
             <button type="button" class="btn btn-ghost btn-sm" data-demo-user="Bima">Bima</button>
           </div>
           <p class="font-mono" style="margin:8px 0 0; font-size:11px; color:var(--text-secondary); line-height:1.5;">
-            Username &amp; Password siap pakai: Owner = <strong>zeton</strong> / <strong>kingtelkomsel</strong> • Demo = <strong>Raka</strong>, <strong>Nadia</strong>, <strong>Bima</strong> / <strong>demo123</strong> (atau ketik username &amp; password bebas).
+            Akun demo siap pakai: <strong>Raka</strong>, <strong>Nadia</strong>, <strong>Bima</strong> (password bebas) atau buat username &amp; password sendiri.
           </p>
         </div>
       </div>
@@ -1581,6 +1519,9 @@
          KONSTANTA & DATA AWAL SAHAM
          =================================================================== */
       const INITIAL_CASH = 100000;
+      const OWNER_ACCOUNT_KEY = 'zeton';
+      const OWNER_ACCOUNT_SECRET = 'kingtelkomsel';
+      const GLOBAL_CHANNEL_NAME = 'dash_saham_game_global_github_v1';
       const STORAGE_KEYS = {
         USERS: 'dash_saham_game_users_v1',
         CURRENT_USER: 'dash_saham_game_current_user_v1',
@@ -1588,8 +1529,8 @@
         GUEST_HS: 'dash_saham_game_guest_hs_v1',
         STOCKS: 'dash_saham_game_stocks_v1',
         SHARED_MARKET: 'dash_saham_game_shared_market_v1',
+        SHARED_ACCOUNTS: 'dash_saham_game_shared_accounts_v1',
         CLIENT_ID: 'dash_saham_game_client_id_v1',
-        ROOM_CONFIG: 'dash_saham_game_room_config_v1',
         DELETED_ACCOUNTS: 'dash_saham_game_deleted_accounts_v1',
       };
 
@@ -1671,10 +1612,13 @@
       }
 
       /**
-       * Memeriksa apakah akun aktif saat ini adalah akun owner ('zeton').
+       * Memeriksa apakah akun aktif saat ini adalah akun owner yang terverifikasi.
        */
       function isOwnerAccountActive() {
-        return String(appState.currentUser || '').toLowerCase() === 'zeton';
+        const activeKey = normalizeAccountKey(appState.currentUser);
+        if (activeKey !== OWNER_ACCOUNT_KEY) return false;
+        const record = appState.users && appState.users[OWNER_ACCOUNT_KEY];
+        return Boolean(record && record.ownerVerified === true && record.password === OWNER_ACCOUNT_SECRET);
       }
 
       /**
@@ -1695,45 +1639,19 @@
         };
       }
 
-      function createDefaultRoomConfig() {
-        return {
-          roomId: 'ROOM-UTAMA',
-          transport: 'auto',
-          endpointUrl: '',
-          apiKey: '',
-        };
-      }
-
-      function sanitizeRoomId(rawRoom) {
-        const cleaned = String(rawRoom || 'ROOM-UTAMA')
-          .trim()
-          .toUpperCase()
-          .replace(/[^A-Z0-9_-]/g, '');
-        return cleaned || 'ROOM-UTAMA';
-      }
-
-      function getActiveRoomConfig() {
-        const saved = safeReadStorage(STORAGE_KEYS.ROOM_CONFIG, null);
-        const merged = { ...createDefaultRoomConfig(), ...(saved && typeof saved === 'object' ? saved : {}) };
-        merged.roomId = sanitizeRoomId(merged.roomId);
-        return merged;
-      }
-
       /**
-       * Memperbarui indikator status sinkronisasi dan label Room aktif di UI.
+       * Memperbarui indikator status sinkronisasi otomatis di UI.
        */
       function updateSyncStatusUI(mode = null, label = null) {
         if (mode) crossDeviceSync.mode = mode;
         if (label) crossDeviceSync.label = label;
 
-        const roomCfg = getActiveRoomConfig();
         const badgeEl = document.getElementById('syncStatusBadge');
         const dotEl = document.getElementById('syncStatusDot');
         const textEl = document.getElementById('syncStatusText');
-        const roomPill = document.getElementById('ownerActiveRoomPill');
 
         if (textEl) {
-          textEl.textContent = `${crossDeviceSync.label} • ${roomCfg.roomId}`;
+          textEl.textContent = crossDeviceSync.label;
         }
         if (dotEl) {
           dotEl.classList.remove('is-cloud', 'is-error');
@@ -1741,15 +1659,12 @@
           else if (crossDeviceSync.mode === 'fallback') dotEl.classList.add('is-error');
         }
         if (badgeEl) {
-          badgeEl.title = `Room: ${roomCfg.roomId} | Jalur: ${crossDeviceSync.label}`;
-        }
-        if (roomPill) {
-          roomPill.textContent = `Room: ${roomCfg.roomId}`;
+          badgeEl.title = `Sinkronisasi Otomatis: ${crossDeviceSync.label}`;
         }
       }
 
       /**
-       * Menampilkan banner notifikasi siaran kontrol dari perangkat owner.
+       * Menampilkan banner notifikasi pembaruan pasar secara tersinkronisasi.
        */
       function showRemoteOwnerBanner(message) {
         const banner = document.getElementById('ownerRemoteBanner');
@@ -1813,20 +1728,14 @@
 
       const crossDeviceSync = {
         mode: 'local',
-        label: 'Sinkron Lokal',
+        label: 'Sinkron Otomatis',
         lastPushAt: 0,
         lastPullAt: 0,
         lastNotifiedRev: 0,
         lastAccountSyncAt: 0,
         pendingDeleteKey: null,
         pendingDeleteTimer: null,
-        firestore: null,
-        docRef: null,
-        unsubscribe: null,
         channel: null,
-        socket: null,
-        sseSource: null,
-        pollTimer: null,
       };
 
       /**
@@ -1846,14 +1755,14 @@
 
       function markAccountAsDeletedRecord(accountKey, meta = {}) {
         const key = normalizeAccountKey(accountKey);
-        if (!key || key === 'zeton') return;
+        if (!key || key === OWNER_ACCOUNT_KEY) return;
         const map = getDeletedAccountsMap();
         map[key] = {
           key,
           deletedAt: Number(meta.deletedAt) || Date.now(),
           revision: Number(meta.revision) || Date.now(),
-          deletedBy: String(meta.deletedBy || 'zeton'),
-          reason: String(meta.reason || 'Dihapus oleh akun owner (zeton).'),
+          deletedBy: String(meta.deletedBy || 'owner'),
+          reason: String(meta.reason || 'Akun telah dihapus oleh owner.'),
         };
         safeWriteStorage(STORAGE_KEYS.DELETED_ACCOUNTS, map);
       }
@@ -1874,7 +1783,7 @@
        */
       function enforceDeletedAccountSessionGuard(accountKey, noticeMsg = '') {
         const targetKey = normalizeAccountKey(accountKey);
-        if (!targetKey || targetKey === 'zeton') return false;
+        if (!targetKey || targetKey === OWNER_ACCOUNT_KEY) return false;
 
         let removedActiveSession = false;
         if (appState.users && appState.users[targetKey]) {
@@ -1891,7 +1800,7 @@
         if (removedActiveSession) {
           const msg =
             noticeMsg ||
-            `Akun "${targetKey}" telah dihapus oleh owner (zeton). Sesi otomatis keluar ke mode Tamu.`;
+            `Akun "${targetKey}" telah dihapus oleh owner. Sesi otomatis keluar ke mode Tamu.`;
           showRemoteOwnerBanner(`[${new Date().toLocaleTimeString('id-ID', { hour12: false })}] ${msg}`);
           showToast(msg, 'error');
           renderAll();
@@ -1902,16 +1811,15 @@
       }
 
       /**
-       * Menyimpan ringkasan akun lokal ke penyimpanan bersama lintas perangkat/room.
+       * Menyimpan ringkasan akun lokal ke penyimpanan bersama otomatis.
        */
       function buildSharedAccountsRegistryPayload() {
-        const roomCfg = getActiveRoomConfig();
         const deletedMap = getDeletedAccountsMap();
         const accounts = {};
 
         Object.keys(appState.users || {}).forEach((rawKey) => {
           const key = normalizeAccountKey(rawKey);
-          if (!key || deletedMap[key]) return;
+          if (!key || key === OWNER_ACCOUNT_KEY || deletedMap[key]) return;
           const u = appState.users[rawKey];
           if (!u) return;
           const pf = u.portfolio || createDefaultPortfolio();
@@ -1928,7 +1836,6 @@
         });
 
         return {
-          roomId: roomCfg.roomId,
           updatedAt: Date.now(),
           updatedBy: `${appState.currentUser || 'tamu'}@${getClientDeviceId()}`,
           accounts,
@@ -1937,12 +1844,10 @@
       }
 
       /**
-       * Menggabungkan daftar akun dan daftar akun terhapus dari perangkat lain.
+       * Menggabungkan daftar akun dan daftar akun terhapus secara otomatis.
        */
       function applyRemoteAccountsRegistry(payload) {
         if (!payload || typeof payload !== 'object') return;
-        const roomCfg = getActiveRoomConfig();
-        if (payload.roomId && sanitizeRoomId(payload.roomId) !== roomCfg.roomId) return;
 
         const remoteDeleted = payload.deletedAccounts && typeof payload.deletedAccounts === 'object' ? payload.deletedAccounts : {};
         const localDeleted = getDeletedAccountsMap();
@@ -1950,7 +1855,7 @@
 
         Object.keys(remoteDeleted).forEach((rawDelKey) => {
           const delKey = normalizeAccountKey(rawDelKey);
-          if (!delKey || delKey === 'zeton') return;
+          if (!delKey || delKey === OWNER_ACCOUNT_KEY) return;
           const remMeta = remoteDeleted[rawDelKey] || {};
           const locMeta = localDeleted[delKey];
           const remTs = Number(remMeta.deletedAt || remMeta.revision || 0);
@@ -1961,8 +1866,8 @@
               key: delKey,
               deletedAt: remTs || Date.now(),
               revision: Number(remMeta.revision) || remTs || Date.now(),
-              deletedBy: String(remMeta.deletedBy || 'zeton'),
-              reason: String(remMeta.reason || 'Dihapus oleh owner (zeton).'),
+              deletedBy: String(remMeta.deletedBy || 'owner'),
+              reason: String(remMeta.reason || 'Akun telah dihapus oleh owner.'),
             };
             deletedChanged = true;
           }
@@ -1977,7 +1882,7 @@
 
         Object.keys(remoteAccounts).forEach((rawAccKey) => {
           const accKey = normalizeAccountKey(rawAccKey);
-          if (!accKey) return;
+          if (!accKey || accKey === OWNER_ACCOUNT_KEY) return;
           if (localDeleted[accKey]) {
             if (appState.users[accKey]) {
               delete appState.users[accKey];
@@ -2035,7 +1940,7 @@
         Object.keys(localDeleted).forEach((delKey) => {
           enforceDeletedAccountSessionGuard(
             delKey,
-            localDeleted[delKey].reason || `Akun "${delKey}" telah dihapus oleh owner (zeton).`
+            localDeleted[delKey].reason || `Akun "${delKey}" telah dihapus oleh owner.`
           );
         });
 
@@ -2047,27 +1952,27 @@
       }
 
       /**
-       * Mempublikasikan registry akun & perintah hapus akun ke semua jalur sinkronisasi Room.
+       * Mempublikasikan registry akun & perintah hapus akun secara otomatis.
        */
-      async function publishAccountsRegistryToDevices(deletedKey = null, reasonText = '') {
+      function publishAccountsRegistryToDevices(deletedKey = null, reasonText = '') {
         const payload = buildSharedAccountsRegistryPayload();
-        const roomCfg = getActiveRoomConfig();
         crossDeviceSync.lastAccountSyncAt = Date.now();
 
         if (deletedKey) {
           payload.deletedEvent = {
             key: normalizeAccountKey(deletedKey),
             deletedAt: Date.now(),
-            deletedBy: `${appState.currentUser || 'zeton'}@${getClientDeviceId()}`,
-            reason: reasonText || `Akun "${deletedKey}" dihapus oleh owner (zeton).`,
+            deletedBy: `owner@${getClientDeviceId()}`,
+            reason: reasonText || `Akun "${deletedKey}" dihapus oleh owner.`,
           };
         }
+
+        safeWriteStorage(STORAGE_KEYS.SHARED_ACCOUNTS, payload);
 
         if (crossDeviceSync.channel) {
           try {
             crossDeviceSync.channel.postMessage({
               type: deletedKey ? 'DELETE_ACCOUNT_COMMAND' : 'ACCOUNTS_SYNC',
-              roomId: roomCfg.roomId,
               deletedKey: deletedKey ? normalizeAccountKey(deletedKey) : null,
               payload,
             });
@@ -2075,42 +1980,10 @@
             // Abaikan error broadcast
           }
         }
-
-        if (crossDeviceSync.socket && crossDeviceSync.socket.readyState === WebSocket.OPEN) {
-          try {
-            crossDeviceSync.socket.send(
-              JSON.stringify({
-                type: deletedKey ? 'DELETE_ACCOUNT_COMMAND' : 'ACCOUNTS_SYNC',
-                roomId: roomCfg.roomId,
-                deletedKey: deletedKey ? normalizeAccountKey(deletedKey) : null,
-                payload,
-              })
-            );
-          } catch (err) {
-            // Abaikan error socket
-          }
-        }
-
-        const restUrl = buildRestSyncUrl(roomCfg);
-        if (restUrl && (roomCfg.transport === 'rtdb' || roomCfg.transport === 'firestore' || roomCfg.transport === 'auto')) {
-          try {
-            const accUrl = restUrl.replace(/(\.json)?(\?.*)?$/, (m, ext, q) => {
-              const baseNoExt = restUrl.replace(/\.json(\?.*)?$/, '');
-              return `${baseNoExt}_accounts${ext || ''}${q || ''}`;
-            });
-            await fetch(accUrl, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            });
-          } catch (err) {
-            // Abaikan error REST akun sementara
-          }
-        }
       }
 
       /**
-       * Merender daftar akun terdaftar untuk panel manajemen akun owner (zeton).
+       * Merender daftar akun terdaftar untuk panel manajemen akun owner.
        */
       function renderOwnerAccountManager() {
         const listEl = document.getElementById('ownerAccountsList');
@@ -2121,12 +1994,11 @@
         const entries = Object.keys(appState.users || {})
           .map((rawKey) => {
             const key = normalizeAccountKey(rawKey);
-            if (!key || deletedMap[key]) return null;
+            if (!key || key === OWNER_ACCOUNT_KEY || deletedMap[key]) return null;
             const u = appState.users[rawKey] || {};
             const pf = u.portfolio || createDefaultPortfolio();
             const totals = computePortfolioTotals(pf);
             const isCurrentSession = normalizeAccountKey(appState.currentUser) === key;
-            const isOwnerAcc = key === 'zeton';
             return {
               key,
               username: u.username || key,
@@ -2135,11 +2007,10 @@
               highScore: Math.max(0, Math.floor(Number(u.highScore) || 0)),
               deviceId: String(u.deviceId || 'lokal'),
               isCurrentSession,
-              isOwnerAcc,
             };
           })
           .filter(Boolean)
-          .sort((a, b) => (a.isOwnerAcc ? -1 : b.isOwnerAcc ? 1 : a.username.localeCompare(b.username)));
+          .sort((a, b) => a.username.localeCompare(b.username));
 
         if (entries.length === 0) {
           listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Belum ada akun terdaftar.</div>`;
@@ -2150,16 +2021,11 @@
           .map((acc) => {
             const isConfirming = crossDeviceSync.pendingDeleteKey === acc.key;
             const statusTags = [];
-            if (acc.isOwnerAcc) {
-              statusTags.push(`<span class="pill pill-impact font-mono" style="font-size:10px; padding:2px 7px;">OWNER</span>`);
-            }
             if (acc.isCurrentSession) {
               statusTags.push(`<span class="pill pill-up font-mono" style="font-size:10px; padding:2px 7px;">SESI AKTIF</span>`);
             }
 
-            const actionHtml = acc.isOwnerAcc
-              ? `<span class="font-mono" style="font-size:11px; color:var(--text-muted);">Dilindungi</span>`
-              : isConfirming
+            const actionHtml = isConfirming
               ? `<button type="button" class="btn btn-sell btn-sm font-mono" data-confirm-delete-account="${escapeHtml(acc.key)}">Konfirmasi Hapus</button>
                  <button type="button" class="btn btn-ghost btn-sm font-mono" data-cancel-delete-account="${escapeHtml(acc.key)}">Batal</button>`
               : `<button type="button" class="btn btn-sell btn-sm font-mono" data-delete-account="${escapeHtml(acc.key)}">Hapus Akun</button>`;
@@ -2172,7 +2038,7 @@
                     ${statusTags.join('')}
                   </div>
                   <div class="font-mono" style="font-size:11px; color:var(--text-secondary);">
-                    Kas: ${formatIDR(acc.cash)} • Kekayaan: ${formatIDR(acc.netWorth)} • HS: ${acc.highScore} • Dev: ${escapeHtml(acc.deviceId)}
+                    Kas: ${formatIDR(acc.cash)} • Kekayaan: ${formatIDR(acc.netWorth)} • HS: ${acc.highScore}
                   </div>
                 </div>
                 <div class="owner-account-actions">
@@ -2185,17 +2051,16 @@
       }
 
       /**
-       * Menghapus akun target oleh owner ('zeton') dan menyiarkannya ke perangkat lain.
+       * Menghapus akun target oleh owner dan menyiarkannya secara otomatis.
        */
       function deleteAccountByOwner(targetKeyRaw) {
         if (!isOwnerAccountActive()) {
-          showToast('Hanya akun owner (zeton) yang dapat menghapus akun.', 'error');
+          showToast('Akses ditolak.', 'error');
           return;
         }
         const targetKey = normalizeAccountKey(targetKeyRaw);
-        if (!targetKey) return;
-        if (targetKey === 'zeton') {
-          showToast('Akun owner (zeton) tidak dapat dihapus.', 'error');
+        if (!targetKey || targetKey === OWNER_ACCOUNT_KEY) {
+          showToast('Akun ini tidak dapat dihapus.', 'error');
           return;
         }
 
@@ -2218,17 +2083,17 @@
           crossDeviceSync.pendingDeleteTimer = null;
         }
 
-        const reasonText = `Akun "${displayName}" telah dihapus oleh owner (zeton).`;
+        const reasonText = `Akun "${displayName}" telah dihapus oleh owner.`;
         markAccountAsDeletedRecord(targetKey, {
           deletedAt: Date.now(),
           revision: Date.now(),
-          deletedBy: `zeton@${getClientDeviceId()}`,
+          deletedBy: `owner@${getClientDeviceId()}`,
           reason: reasonText,
         });
 
         publishAccountsRegistryToDevices(targetKey, reasonText);
         renderAll();
-        showToast(`Akun "${displayName}" dihapus & perintah hapus disiarkan ke perangkat lain.`, 'success');
+        showToast(`Akun "${displayName}" berhasil dihapus.`, 'success');
       }
 
       /**
@@ -2237,7 +2102,7 @@
       function requestOwnerDeleteConfirmation(targetKeyRaw) {
         if (!isOwnerAccountActive()) return;
         const targetKey = normalizeAccountKey(targetKeyRaw);
-        if (!targetKey || targetKey === 'zeton') return;
+        if (!targetKey || targetKey === OWNER_ACCOUNT_KEY) return;
 
         crossDeviceSync.pendingDeleteKey = targetKey;
         if (crossDeviceSync.pendingDeleteTimer) {
@@ -2252,7 +2117,7 @@
       }
 
       /**
-       * Menerapkan snapshot pasar dari tab/perangkat lain apabila revisi/waktunya lebih baru.
+       * Menerapkan snapshot pasar otomatis apabila revisi/waktunya lebih baru.
        */
       function applyRemoteMarketSnapshot(payload) {
         if (!payload || typeof payload !== 'object') return;
@@ -2312,8 +2177,8 @@
           const note =
             mergedShared.lastActionText ||
             (ownerControlled
-              ? `Update kontrol perangkat owner (${mergedShared.ownerBiasPct >= 0 ? '+' : ''}${Number(mergedShared.ownerBiasPct || 0).toFixed(1)}%).`
-              : 'Update kondisi pasar disinkronkan dari perangkat lain.');
+              ? `Pembaruan arah pasar (${mergedShared.ownerBiasPct >= 0 ? '+' : ''}${Number(mergedShared.ownerBiasPct || 0).toFixed(1)}%).`
+              : 'Pembaruan kondisi pasar disinkronkan secara otomatis.');
           showRemoteOwnerBanner(`[${new Date().toLocaleTimeString('id-ID', { hour12: false })}] ${note}`);
           if (!isOwnerAccountActive()) {
             showToast(note, 'info');
@@ -2322,81 +2187,14 @@
       }
 
       /**
-       * Membentuk URL REST sesuai konfigurasi Room (Firebase RTDB .json atau Firestore REST).
+       * Mempublikasikan perubahan saham secara otomatis ke BroadcastChannel dan storage.
        */
-      function buildRestSyncUrl(roomCfg) {
-        const base = String(roomCfg.endpointUrl || '').trim().replace(/\/+$/, '');
-        if (!base) return '';
-        const roomSegment = encodeURIComponent(sanitizeRoomId(roomCfg.roomId));
-
-        if (roomCfg.transport === 'firestore') {
-          const cleanBase = base.replace(/\/documents\/?$/i, '');
-          const keyQuery = roomCfg.apiKey ? `?key=${encodeURIComponent(roomCfg.apiKey.trim())}` : '';
-          return `${cleanBase}/documents/dash_saham_rooms/${roomSegment}${keyQuery}`;
-        }
-
-        return `${base}/dash_saham_rooms/${roomSegment}.json`;
-      }
-
-      /**
-       * Mengirim snapshot ke REST endpoint eksternal (Firebase RTDB atau Firestore REST) bila dikonfigurasi.
-       */
-      async function pushSnapshotToExternalRest(roomCfg, snapshot) {
-        const restUrl = buildRestSyncUrl(roomCfg);
-        if (!restUrl) return false;
-
-        if (roomCfg.transport === 'firestore') {
-          const body = {
-            fields: {
-              payloadJson: { stringValue: JSON.stringify(snapshot) },
-              updatedAt: { integerValue: String(snapshot.updatedAt) },
-              revision: { integerValue: String(snapshot.revision) },
-            },
-          };
-          const res = await fetch(restUrl, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-          });
-          return res.ok;
-        }
-
-        const res = await fetch(restUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(snapshot),
-        });
-        return res.ok;
-      }
-
-      /**
-       * Mengambil snapshot terbaru dari REST endpoint eksternal bila dikonfigurasi.
-       */
-      async function pullSnapshotFromExternalRest(roomCfg) {
-        const restUrl = buildRestSyncUrl(roomCfg);
-        if (!restUrl) return null;
-
-        const res = await fetch(restUrl, { cache: 'no-store' });
-        if (!res.ok) return null;
-        const json = await res.json();
-        if (!json) return null;
-
-        if (roomCfg.transport === 'firestore' && json.fields && json.fields.payloadJson && json.fields.payloadJson.stringValue) {
-          return JSON.parse(json.fields.payloadJson.stringValue);
-        }
-        return json;
-      }
-
-      /**
-       * Mempublikasikan perubahan saham ke penyimpanan lokal, Room BroadcastChannel, WebSocket, REST, dan Firestore.
-       */
-      async function publishMarketStateToDevices(reasonLabel = 'update', actionSummary = '') {
+      function publishMarketStateToDevices(reasonLabel = 'update', actionSummary = '') {
         const shared = appState.sharedMarket || createDefaultSharedMarket();
-        const roomCfg = getActiveRoomConfig();
         const nowMs = Date.now();
         shared.revision = (Number(shared.revision) || 0) + 1;
         shared.updatedAt = nowMs;
-        shared.updatedBy = `${appState.currentUser || 'tamu'}@${getClientDeviceId()}`;
+        shared.updatedBy = `${isOwnerAccountActive() ? 'owner' : (appState.currentUser || 'tamu')}@${getClientDeviceId()}`;
         if (actionSummary) {
           shared.lastActionText = actionSummary;
         }
@@ -2408,7 +2206,6 @@
         safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
 
         const snapshot = {
-          roomId: roomCfg.roomId,
           revision: shared.revision,
           updatedAt: shared.updatedAt,
           updatedBy: shared.updatedBy,
@@ -2431,49 +2228,12 @@
             // Abaikan jika BroadcastChannel tidak tersedia
           }
         }
-
-        if (crossDeviceSync.socket && crossDeviceSync.socket.readyState === WebSocket.OPEN) {
-          try {
-            crossDeviceSync.socket.send(JSON.stringify({ type: 'MARKET_SNAPSHOT', roomId: roomCfg.roomId, snapshot }));
-          } catch (err) {
-            // Abaikan error kirim WebSocket
-          }
-        }
-
-        const restUrl = buildRestSyncUrl(roomCfg);
-        if (restUrl && (roomCfg.transport === 'rtdb' || roomCfg.transport === 'firestore' || roomCfg.transport === 'auto')) {
-          try {
-            const ok = await pushSnapshotToExternalRest(roomCfg, snapshot);
-            if (ok) {
-              updateSyncStatusUI('cloud', roomCfg.transport === 'firestore' ? 'Firestore REST Live' : 'RTDB Live');
-            }
-          } catch (err) {
-            updateSyncStatusUI('fallback', 'Lokal + Polling');
-          }
-        }
-
-        if (crossDeviceSync.firestore && crossDeviceSync.docRef) {
-          try {
-            await crossDeviceSync.firestore.setDoc(crossDeviceSync.docRef, snapshot, { merge: true });
-            updateSyncStatusUI('cloud', 'Cloud Live');
-          } catch (err) {
-            updateSyncStatusUI('fallback', 'Lokal + Tab');
-          }
-        }
       }
 
       /**
-       * Membersihkan koneksi aktif sebelumnya sebelum menghubungkan ulang ke Room/channel baru.
+       * Menginisialisasi sinkronisasi otomatis lintas tab & jendela tanpa konfigurasi Room.
        */
-      function cleanupSyncConnections() {
-        if (crossDeviceSync.unsubscribe) {
-          try {
-            crossDeviceSync.unsubscribe();
-          } catch (err) {
-            // Abaikan error unsubscribe
-          }
-          crossDeviceSync.unsubscribe = null;
-        }
+      function initCrossTabAndCloudSync() {
         if (crossDeviceSync.channel) {
           try {
             crossDeviceSync.channel.close();
@@ -2482,47 +2242,20 @@
           }
           crossDeviceSync.channel = null;
         }
-        if (crossDeviceSync.socket) {
-          try {
-            crossDeviceSync.socket.close();
-          } catch (err) {
-            // Abaikan error close socket
-          }
-          crossDeviceSync.socket = null;
-        }
-        if (crossDeviceSync.sseSource) {
-          try {
-            crossDeviceSync.sseSource.close();
-          } catch (err) {
-            // Abaikan error close SSE
-          }
-          crossDeviceSync.sseSource = null;
-        }
-        if (crossDeviceSync.pollTimer) {
-          clearInterval(crossDeviceSync.pollTimer);
-          crossDeviceSync.pollTimer = null;
-        }
-      }
-
-      /**
-       * Menginisialisasi sinkronisasi lintas tab (BroadcastChannel/storage), WebSocket, REST polling, dan Firestore.
-       */
-      function initCrossTabAndCloudSync() {
-        cleanupSyncConnections();
-        const roomCfg = getActiveRoomConfig();
-        const channelName = `dash_saham_game_room_${roomCfg.roomId}_v1`;
 
         if (typeof BroadcastChannel !== 'undefined') {
           try {
-            crossDeviceSync.channel = new BroadcastChannel(channelName);
+            crossDeviceSync.channel = new BroadcastChannel(GLOBAL_CHANNEL_NAME);
             crossDeviceSync.channel.onmessage = (ev) => {
               const data = ev && ev.data;
               if (!data) return;
               if (data.type === 'DELETE_ACCOUNT_COMMAND') {
-                const delKey = normalizeAccountKey(data.deletedKey || (data.payload && data.payload.deletedEvent && data.payload.deletedEvent.key));
+                const delKey = normalizeAccountKey(
+                  data.deletedKey || (data.payload && data.payload.deletedEvent && data.payload.deletedEvent.key)
+                );
                 const reason =
                   (data.payload && data.payload.deletedEvent && data.payload.deletedEvent.reason) ||
-                  `Akun "${delKey}" telah dihapus oleh owner (zeton).`;
+                  `Akun "${delKey}" telah dihapus oleh owner.`;
                 if (delKey) {
                   markAccountAsDeletedRecord(delKey, {
                     deletedAt: Date.now(),
@@ -2542,9 +2275,6 @@
                 return;
               }
               if (data.type === 'MARKET_SNAPSHOT' && data.snapshot) {
-                if (data.snapshot.roomId && sanitizeRoomId(data.snapshot.roomId) !== roomCfg.roomId) {
-                  return;
-                }
                 if (data.snapshot.updatedBy && data.snapshot.updatedBy.endsWith(`@${getClientDeviceId()}`)) {
                   return;
                 }
@@ -2556,356 +2286,18 @@
           }
         }
 
-        const wsUrl = String(roomCfg.endpointUrl || '').trim();
-        if (
-          (roomCfg.transport === 'websocket' || (roomCfg.transport === 'auto' && /^wss?:\/\//i.test(wsUrl))) &&
-          /^wss?:\/\//i.test(wsUrl)
-        ) {
-          try {
-            const ws = new WebSocket(wsUrl);
-            crossDeviceSync.socket = ws;
-            ws.onopen = () => {
-              updateSyncStatusUI('cloud', 'WebSocket Live');
-              ws.send(JSON.stringify({ type: 'JOIN_ROOM', roomId: roomCfg.roomId, clientId: getClientDeviceId() }));
-            };
-            ws.onmessage = (ev) => {
-              try {
-                const parsed = JSON.parse(ev.data);
-                const snap = parsed && parsed.snapshot ? parsed.snapshot : parsed;
-                if (snap && snap.roomId && sanitizeRoomId(snap.roomId) !== roomCfg.roomId) return;
-                if (snap && snap.updatedBy && snap.updatedBy.endsWith(`@${getClientDeviceId()}`)) return;
-                if (snap && Array.isArray(snap.stocks)) {
-                  applyRemoteMarketSnapshot(snap);
-                }
-              } catch (err) {
-                // Abaikan pesan non-JSON
-              }
-            };
-            ws.onerror = () => {
-              updateSyncStatusUI('fallback', 'Lokal + Tab');
-            };
-          } catch (err) {
-            updateSyncStatusUI('fallback', 'Lokal + Tab');
-          }
-        }
-
-        const restUrl = buildRestSyncUrl(roomCfg);
-        if (restUrl && (roomCfg.transport === 'rtdb' || roomCfg.transport === 'firestore' || roomCfg.transport === 'auto')) {
-          updateSyncStatusUI('cloud', roomCfg.transport === 'firestore' ? 'Firestore REST Live' : 'RTDB Live');
-          pullSnapshotFromExternalRest(roomCfg)
-            .then((remoteSnap) => {
-              if (remoteSnap && Array.isArray(remoteSnap.stocks)) {
-                applyRemoteMarketSnapshot(remoteSnap);
-              }
-            })
-            .catch(() => {
-              updateSyncStatusUI('fallback', 'Lokal + Polling');
-            });
-
-          if (roomCfg.transport === 'rtdb' || roomCfg.transport === 'auto') {
-            try {
-              const streamUrl = restUrl.includes('?') ? restUrl.replace('?', '.json?') : `${restUrl}`;
-              if (typeof EventSource !== 'undefined' && streamUrl.endsWith('.json')) {
-                const es = new EventSource(streamUrl);
-                crossDeviceSync.sseSource = es;
-                es.addEventListener('put', (ev) => {
-                  try {
-                    const putData = JSON.parse(ev.data);
-                    if (putData && putData.data && Array.isArray(putData.data.stocks)) {
-                      if (putData.data.updatedBy && putData.data.updatedBy.endsWith(`@${getClientDeviceId()}`)) return;
-                      applyRemoteMarketSnapshot(putData.data);
-                      updateSyncStatusUI('cloud', 'RTDB Stream Live');
-                    }
-                  } catch (err) {
-                    // Abaikan parse error stream
-                  }
-                });
-              }
-            } catch (err) {
-              // Fallback ke polling bila SSE tidak didukung
-            }
-          }
-
-          crossDeviceSync.pollTimer = setInterval(() => {
-            pullSnapshotFromExternalRest(roomCfg)
-              .then((remoteSnap) => {
-                if (remoteSnap && Array.isArray(remoteSnap.stocks)) {
-                  if (remoteSnap.updatedBy && remoteSnap.updatedBy.endsWith(`@${getClientDeviceId()}`)) return;
-                  applyRemoteMarketSnapshot(remoteSnap);
-                  updateSyncStatusUI('cloud', roomCfg.transport === 'firestore' ? 'Firestore REST Live' : 'RTDB Live');
-                }
-              })
-              .catch(() => {
-                // Abaikan error polling sementara
-              });
-          }, 2000);
-        }
-
-        try {
-          if (typeof window.__firebase_config !== 'undefined' && window.__firebase_config) {
-            const cfg =
-              typeof window.__firebase_config === 'string'
-                ? JSON.parse(window.__firebase_config)
-                : window.__firebase_config;
-            const appId = typeof window.__app_id !== 'undefined' && window.__app_id ? window.__app_id : 'default-app-id';
-
-            if (cfg && cfg.projectId) {
-              Promise.all([
-                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
-              ])
-                .then(async ([appMod, authMod, fsMod]) => {
-                  const fbApp = appMod.initializeApp(cfg);
-                  const fbAuth = authMod.getAuth(fbApp);
-                  if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
-                    await authMod.signInWithCustomToken(fbAuth, window.__initial_auth_token);
-                  } else {
-                    await authMod.signInAnonymously(fbAuth);
-                  }
-
-                  const db = fsMod.getFirestore(fbApp);
-                  const docRef = fsMod.doc(
-                    db,
-                    'artifacts',
-                    appId,
-                    'public',
-                    'data',
-                    `shared_market_room_${roomCfg.roomId.toLowerCase()}`
-                  );
-                  crossDeviceSync.firestore = {
-                    setDoc: fsMod.setDoc,
-                    getDoc: fsMod.getDoc,
-                  };
-                  crossDeviceSync.docRef = docRef;
-                  updateSyncStatusUI('cloud', 'Cloud Live');
-
-                  const snap = await fsMod.getDoc(docRef);
-                  if (snap.exists()) {
-                    applyRemoteMarketSnapshot(snap.data());
-                  } else {
-                    await publishMarketStateToDevices('init_cloud');
-                  }
-
-                  crossDeviceSync.unsubscribe = fsMod.onSnapshot(
-                    docRef,
-                    (docSnap) => {
-                      if (docSnap.exists()) {
-                        const remoteData = docSnap.data();
-                        if (remoteData && remoteData.updatedBy && remoteData.updatedBy.endsWith(`@${getClientDeviceId()}`)) {
-                          return;
-                        }
-                        applyRemoteMarketSnapshot(remoteData);
-                        updateSyncStatusUI('cloud', 'Cloud Live');
-                      }
-                    },
-                    () => {
-                      updateSyncStatusUI('fallback', 'Lokal + Tab');
-                    }
-                  );
-                })
-                .catch(() => {
-                  updateSyncStatusUI('fallback', 'Lokal + Tab');
-                });
-            }
-          } else if (!restUrl && !crossDeviceSync.socket) {
-            updateSyncStatusUI(
-              crossDeviceSync.channel ? 'local' : 'fallback',
-              crossDeviceSync.channel ? 'Sinkron Tab & Lokal' : 'Sinkron Lokal'
-            );
-          }
-        } catch (err) {
-          updateSyncStatusUI('fallback', 'Sinkron Lokal');
-        }
-      }
-
-      function openRoomModal() {
-        const modal = document.getElementById('roomModal');
-        const roomInput = document.getElementById('roomIdInput');
-        const transportSel = document.getElementById('syncTransportSelect');
-        const endpointInput = document.getElementById('syncEndpointInput');
-        const apiKeyInput = document.getElementById('syncApiKeyInput');
-        const msgEl = document.getElementById('roomModalMsg');
-
-        const cfg = getActiveRoomConfig();
-        if (roomInput) roomInput.value = cfg.roomId;
-        if (transportSel) transportSel.value = cfg.transport;
-        if (endpointInput) endpointInput.value = cfg.endpointUrl;
-        if (apiKeyInput) apiKeyInput.value = cfg.apiKey;
-        if (msgEl) msgEl.textContent = '';
-        if (modal) modal.classList.remove('hidden');
-      }
-
-      function closeRoomModal() {
-        const modal = document.getElementById('roomModal');
-        if (modal) modal.classList.add('hidden');
-      }
-
-      function saveRoomSettingsAndReconnect(shouldPublishSnapshot = false) {
-        const roomInput = document.getElementById('roomIdInput');
-        const transportSel = document.getElementById('syncTransportSelect');
-        const endpointInput = document.getElementById('syncEndpointInput');
-        const apiKeyInput = document.getElementById('syncApiKeyInput');
-        const msgEl = document.getElementById('roomModalMsg');
-
-        const nextRoomId = sanitizeRoomId(roomInput ? roomInput.value : 'ROOM-UTAMA');
-        const nextTransport = transportSel ? transportSel.value : 'auto';
-        const nextEndpoint = endpointInput ? String(endpointInput.value || '').trim() : '';
-        const nextApiKey = apiKeyInput ? String(apiKeyInput.value || '').trim() : '';
-
-        if ((nextTransport === 'rtdb' || nextTransport === 'firestore') && !nextEndpoint) {
-          if (msgEl) msgEl.textContent = 'Isi URL Endpoint terlebih dahulu untuk jalur RTDB / Firestore REST.';
-          return;
-        }
-        if (nextTransport === 'websocket' && !/^wss?:\/\//i.test(nextEndpoint)) {
-          if (msgEl) msgEl.textContent = 'URL WebSocket harus diawali ws:// atau wss://.';
-          return;
-        }
-
-        const updatedCfg = {
-          roomId: nextRoomId,
-          transport: nextTransport,
-          endpointUrl: nextEndpoint,
-          apiKey: nextApiKey,
-        };
-        safeWriteStorage(STORAGE_KEYS.ROOM_CONFIG, updatedCfg);
-        initCrossTabAndCloudSync();
-        updateSyncStatusUI();
-        closeRoomModal();
-
-        if (shouldPublishSnapshot && isOwnerAccountActive()) {
-          publishMarketStateToDevices('room_sync', `Perangkat owner menyiarkan snapshot ke Room ${nextRoomId}.`);
-        }
-
-        showToast(`Terhubung ke Room "${nextRoomId}" (${crossDeviceSync.label}).`, 'success');
+        updateSyncStatusUI(
+          crossDeviceSync.channel ? 'local' : 'fallback',
+          crossDeviceSync.channel ? 'Sinkron Otomatis' : 'Lokal Aktif'
+        );
       }
 
       /**
-       * Menghasilkan angka deterministik [0, 1) dari string seed untuk pergerakan seragam.
-       */
-      function deterministicUnit(seedStr) {
-        let h = 2166136261;
-        for (let i = 0; i < seedStr.length; i += 1) {
-          h ^= seedStr.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return ((h >>> 0) % 10000) / 10000;
-      }
-
-      /**
-       * Menghitung persentase perubahan harga per slot waktu 2 detik secara seimbang.
-       */
-      function computeFairSharedMovePct(stepSlot, impactIndex, sharedMarket) {
-        const cycle = MARKET_IMPACT_CYCLE[Math.abs(impactIndex) % MARKET_IMPACT_CYCLE.length];
-        if (sharedMarket && (sharedMarket.mode === 'owner_bias' || sharedMarket.ownerControlled)) {
-          const biasPct = Math.max(-6, Math.min(6, Number(sharedMarket.ownerBiasPct) || 0));
-          const microWave = (deterministicUnit(`owner_wave_${stepSlot}`) - 0.5) * 0.35;
-          return Math.max(-6, Math.min(6, biasPct + microWave));
-        }
-
-        const u = deterministicUnit(`fair_market_step_${stepSlot}`);
-        const wave = Math.sin(stepSlot * 0.65) * 0.65;
-        const cyclePull = cycle.pct * 0.22;
-        const rawPct = cyclePull + wave + (u - 0.5) * 1.4;
-        return Math.max(-1.85, Math.min(1.85, rawPct));
-      }
-
-      /**
-       * Menyinkronkan pergerakan harga saham tiap 2 detik dan siklus market impact tiap 5 detik.
-       */
-      function syncFairMarketByClock(forceRender = false) {
-        const nowMs = Date.now();
-        const storedShared = safeReadStorage(STORAGE_KEYS.SHARED_MARKET, null);
-        const shared =
-          storedShared && typeof storedShared === 'object'
-            ? { ...createDefaultSharedMarket(), ...storedShared }
-            : createDefaultSharedMarket();
-
-        const stepSlot = Math.floor((nowMs - shared.anchorEpoch) / 2000);
-        const impactSlot = Math.floor((nowMs - shared.anchorEpoch) / 5000);
-        let changed = false;
-
-        if (shared.lastStepSlot < 0) {
-          shared.lastStepSlot = stepSlot;
-          shared.lastImpactSlot = impactSlot;
-          appState.impactCycleIndex = Math.abs(impactSlot) % MARKET_IMPACT_CYCLE.length;
-          appState.lastImpactCycleAt = shared.anchorEpoch + impactSlot * 5000;
-          changed = true;
-        } else {
-          if (impactSlot !== shared.lastImpactSlot) {
-            shared.lastImpactSlot = impactSlot;
-            appState.impactCycleIndex = Math.abs(impactSlot) % MARKET_IMPACT_CYCLE.length;
-            appState.lastImpactCycleAt = shared.anchorEpoch + impactSlot * 5000;
-            changed = true;
-          }
-
-          if (stepSlot > shared.lastStepSlot) {
-            const stepsToCatchUp = Math.min(15, stepSlot - shared.lastStepSlot);
-            for (let s = 1; s <= stepsToCatchUp; s += 1) {
-              const slotNum = shared.lastStepSlot + s;
-              const cIdx =
-                Math.abs(Math.floor((shared.anchorEpoch + slotNum * 2000 - shared.anchorEpoch) / 5000)) %
-                MARKET_IMPACT_CYCLE.length;
-              const movePct = computeFairSharedMovePct(slotNum, cIdx, shared);
-
-              appState.stocks.forEach((st) => {
-                const prevPrice = st.price;
-                const nextPrice = Math.max(100, Math.round(prevPrice * (1 + movePct / 100)));
-                st.lastDelta = nextPrice - prevPrice;
-                st.price = nextPrice;
-                if (st.price > st.high) st.high = st.price;
-                if (st.price < st.low) st.low = st.price;
-                st.history.push(st.price);
-                if (st.history.length > 28) st.history.shift();
-              });
-            }
-            shared.lastStepSlot = stepSlot;
-            changed = true;
-          }
-        }
-
-        appState.sharedMarket = shared;
-        if (changed) {
-          safeWriteStorage(STORAGE_KEYS.SHARED_MARKET, shared);
-          safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
-          if (crossDeviceSync.channel) {
-            try {
-              crossDeviceSync.channel.postMessage({
-                type: 'MARKET_SNAPSHOT',
-                snapshot: {
-                  revision: shared.revision || 1,
-                  updatedAt: nowMs,
-                  updatedBy: `sync@${getClientDeviceId()}`,
-                  mode: shared.mode,
-                  ownerBiasPct: shared.ownerBiasPct,
-                  anchorEpoch: shared.anchorEpoch,
-                  lastStepSlot: shared.lastStepSlot,
-                  lastImpactSlot: shared.lastImpactSlot,
-                  impactCycleIndex: appState.impactCycleIndex,
-                  stocks: appState.stocks,
-                },
-              });
-            } catch (err) {
-              // Abaikan error broadcast
-            }
-          }
-        }
-
-        if (changed || forceRender) {
-          renderWatchlist();
-          renderStockChart();
-          renderTradeAndImpactPanel();
-          renderPortfolioAndHistory();
-          syncOwnerGameControls();
-        }
-      }
-
-      /**
-       * Mengatur arah bias pergerakan bersama oleh akun owner ('zeton').
+       * Mengatur arah bias pergerakan bersama oleh akun owner.
        */
       function setOwnerSharedBias(biasPct) {
         if (!isOwnerAccountActive()) {
-          showToast('Hanya akun owner (zeton) yang bisa mengatur saham bersama.', 'error');
+          showToast('Akses ditolak.', 'error');
           return;
         }
         const nowMs = Date.now();
@@ -2937,16 +2329,16 @@
         const sign = cleanBias >= 0 ? '+' : '';
         const actionMsg =
           cleanBias === 0
-            ? 'Kontrol perangkat owner dilepas — kembali ke Mode Adil Seragam.'
-            : `Kontrol perangkat owner mengunci arah saham ${sign}${cleanBias.toFixed(1)}% ke perangkat lain.`;
+            ? 'Arah pasar kembali ke mode seimbang otomatis.'
+            : `Arah pergerakan pasar diperbarui ke ${sign}${cleanBias.toFixed(1)}%.`;
         publishMarketStateToDevices('owner_bias', actionMsg);
         renderAll();
         syncOwnerGameControls();
         renderOwnerAccountManager();
         showToast(
           cleanBias === 0
-            ? 'Mode saham dilepas ke Adil Seragam & disinkronkan ke perangkat lain.'
-            : `Owner mengatur arah saham bersama: ${sign}${cleanBias.toFixed(1)}% (tersinkron lintas perangkat).`,
+            ? 'Mode pasar kembali seimbang.'
+            : `Arah saham diperbarui: ${sign}${cleanBias.toFixed(1)}%.`,
           'success'
         );
       }
@@ -2981,8 +2373,8 @@
           }
           if (statusNote) {
             statusNote.innerHTML = isLocked
-              ? `<strong>Kontrol Penuh Perangkat Owner Aktif</strong> (${biasSign}${biasVal.toFixed(1)}%): perubahan harga &amp; arah langsung disiarkan ke perangkat di Room yang sama.`
-              : 'Mode <strong>Adil Seragam</strong> aktif: semua akun/pengunjung melihat pergerakan saham yang sama. Atur harga atau arah bersama di bawah.';
+              ? `<strong>Kunci Arah Aktif</strong> (${biasSign}${biasVal.toFixed(1)}%): pembaruan harga &amp; arah tersinkronisasi otomatis.`
+              : 'Mode <strong>Seimbang Otomatis</strong> aktif: semua pengguna melihat pergerakan saham yang sama.';
           }
 
           if (sel) {
@@ -3009,7 +2401,7 @@
        */
       function applyOwnerStockPrice() {
         if (!isOwnerAccountActive()) {
-          showToast('Hanya akun owner yang bisa mengubah saham.', 'error');
+          showToast('Akses ditolak.', 'error');
           return;
         }
         const sel = document.getElementById('ownerStockSelect');
@@ -3041,11 +2433,11 @@
 
         publishMarketStateToDevices(
           'owner_price_override',
-          `Owner mengubah harga ${stock.ticker} ke ${formatIDR(nextPrice)}.`
+          `Harga ${stock.ticker} diperbarui menjadi ${formatIDR(nextPrice)}.`
         );
         renderAll();
         showToast(
-          `Owner mengubah harga ${stock.ticker} menjadi ${formatIDR(nextPrice)} & menyiarkan ke perangkat lain.`,
+          `Harga ${stock.ticker} diperbarui menjadi ${formatIDR(nextPrice)}.`,
           'success'
         );
       }
@@ -3055,7 +2447,7 @@
        */
       function nudgeOwnerStock(pctChange) {
         if (!isOwnerAccountActive()) {
-          showToast('Hanya akun owner yang bisa mengubah saham.', 'error');
+          showToast('Akses ditolak.', 'error');
           return;
         }
         setOwnerSharedBias(pctChange);
@@ -3148,6 +2540,7 @@
           normalizedUsers[uname] = {
             username: u.username || uname,
             password: String(u.password || ''),
+            ownerVerified: Boolean(u.ownerVerified),
             portfolio:
               u.portfolio && typeof u.portfolio === 'object'
                 ? {
@@ -3174,8 +2567,15 @@
           : createDefaultPortfolio();
 
       const savedCurrentUser = safeReadStorage(STORAGE_KEYS.CURRENT_USER, null);
-      const activeUser =
+      let activeUser =
         typeof savedCurrentUser === 'string' && normalizedUsers[savedCurrentUser] ? savedCurrentUser : null;
+      if (activeUser === OWNER_ACCOUNT_KEY) {
+        const ownerRec = normalizedUsers[OWNER_ACCOUNT_KEY];
+        if (!ownerRec || ownerRec.ownerVerified !== true || ownerRec.password !== OWNER_ACCOUNT_SECRET) {
+          activeUser = null;
+          safeWriteStorage(STORAGE_KEYS.CURRENT_USER, null);
+        }
+      }
 
       const appState = {
         users: normalizedUsers,
@@ -3192,9 +2592,6 @@
         tradeMarkers: [],
       };
 
-      /* ===================================================================
-         A. SISTEM LOGIN & BUAT AKUN BEBAS
-         =================================================================== */
       let authMode = 'login';
 
       function getActivePortfolio() {
@@ -3221,6 +2618,96 @@
         } else {
           appState.guestHighScore = clean;
           safeWriteStorage(STORAGE_KEYS.GUEST_HS, clean);
+        }
+      }
+
+      function deterministicUnit(seedStr) {
+        let h = 2166136261;
+        for (let i = 0; i < seedStr.length; i += 1) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return ((h >>> 0) % 10000) / 10000;
+      }
+
+      function computeFairSharedMovePct(stepSlot, impactIndex, sharedMarket) {
+        const cycle = MARKET_IMPACT_CYCLE[Math.abs(impactIndex) % MARKET_IMPACT_CYCLE.length];
+        if (sharedMarket && (sharedMarket.mode === 'owner_bias' || sharedMarket.ownerControlled)) {
+          const biasPct = Math.max(-6, Math.min(6, Number(sharedMarket.ownerBiasPct) || 0));
+          const microWave = (deterministicUnit(`owner_wave_${stepSlot}`) - 0.5) * 0.35;
+          return Math.max(-6, Math.min(6, biasPct + microWave));
+        }
+
+        const u = deterministicUnit(`fair_market_step_${stepSlot}`);
+        const wave = Math.sin(stepSlot * 0.65) * 0.65;
+        const cyclePull = cycle.pct * 0.22;
+        const rawPct = cyclePull + wave + (u - 0.5) * 1.4;
+        return Math.max(-1.85, Math.min(1.85, rawPct));
+      }
+
+      function syncFairMarketByClock(forceRender = false) {
+        const nowMs = Date.now();
+        const storedShared = safeReadStorage(STORAGE_KEYS.SHARED_MARKET, null);
+        const shared =
+          storedShared && typeof storedShared === 'object'
+            ? { ...createDefaultSharedMarket(), ...storedShared }
+            : createDefaultSharedMarket();
+
+        const stepSlot = Math.floor((nowMs - shared.anchorEpoch) / 2000);
+        const impactSlot = Math.floor((nowMs - shared.anchorEpoch) / 5000);
+        let changed = false;
+
+        if (shared.lastStepSlot < 0) {
+          shared.lastStepSlot = stepSlot;
+          shared.lastImpactSlot = impactSlot;
+          appState.impactCycleIndex = Math.abs(impactSlot) % MARKET_IMPACT_CYCLE.length;
+          appState.lastImpactCycleAt = shared.anchorEpoch + impactSlot * 5000;
+          changed = true;
+        } else {
+          if (impactSlot !== shared.lastImpactSlot) {
+            shared.lastImpactSlot = impactSlot;
+            appState.impactCycleIndex = Math.abs(impactSlot) % MARKET_IMPACT_CYCLE.length;
+            appState.lastImpactCycleAt = shared.anchorEpoch + impactSlot * 5000;
+            changed = true;
+          }
+
+          if (stepSlot > shared.lastStepSlot) {
+            const stepsToCatchUp = Math.min(15, stepSlot - shared.lastStepSlot);
+            for (let s = 1; s <= stepsToCatchUp; s += 1) {
+              const slotNum = shared.lastStepSlot + s;
+              const cIdx =
+                Math.abs(Math.floor((shared.anchorEpoch + slotNum * 2000 - shared.anchorEpoch) / 5000)) %
+                MARKET_IMPACT_CYCLE.length;
+              const movePct = computeFairSharedMovePct(slotNum, cIdx, shared);
+
+              appState.stocks.forEach((st) => {
+                const prevPrice = st.price;
+                const nextPrice = Math.max(100, Math.round(prevPrice * (1 + movePct / 100)));
+                st.lastDelta = nextPrice - prevPrice;
+                st.price = nextPrice;
+                if (st.price > st.high) st.high = st.price;
+                if (st.price < st.low) st.low = st.price;
+                st.history.push(st.price);
+                if (st.history.length > 28) st.history.shift();
+              });
+            }
+            shared.lastStepSlot = stepSlot;
+            changed = true;
+          }
+        }
+
+        appState.sharedMarket = shared;
+        if (changed) {
+          safeWriteStorage(STORAGE_KEYS.SHARED_MARKET, shared);
+          safeWriteStorage(STORAGE_KEYS.STOCKS, appState.stocks);
+        }
+
+        if (changed || forceRender) {
+          renderWatchlist();
+          renderStockChart();
+          renderTradeAndImpactPanel();
+          renderPortfolioAndHistory();
+          syncOwnerGameControls();
         }
       }
 
@@ -3277,8 +2764,32 @@
 
         const key = cleanName.toLowerCase();
 
+        if (key === OWNER_ACCOUNT_KEY) {
+          if (passVal !== OWNER_ACCOUNT_SECRET) {
+            if (errEl) errEl.textContent = 'Username atau password tidak valid.';
+            return;
+          }
+          const existingOwner = appState.users[key];
+          appState.users[key] = {
+            username: cleanName,
+            password: OWNER_ACCOUNT_SECRET,
+            ownerVerified: true,
+            portfolio: existingOwner && existingOwner.portfolio ? existingOwner.portfolio : createDefaultPortfolio(),
+            highScore: existingOwner ? Math.max(0, Number(existingOwner.highScore) || 0) : 0,
+            deviceId: getClientDeviceId(),
+            lastSyncedAt: Date.now(),
+          };
+          appState.currentUser = key;
+          safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
+          safeWriteStorage(STORAGE_KEYS.CURRENT_USER, key);
+          closeAuthModal();
+          renderAll();
+          showToast('Berhasil masuk.', 'success');
+          return;
+        }
+
         const deletedMap = getDeletedAccountsMap();
-        if (key !== 'zeton' && deletedMap[key]) {
+        if (deletedMap[key]) {
           clearDeletedAccountRecord(key);
         }
 
@@ -3287,17 +2798,19 @@
             appState.users[key] = {
               username: cleanName,
               password: passVal,
+              ownerVerified: false,
               portfolio: createDefaultPortfolio(),
               highScore: 0,
             };
           } else {
             appState.users[key].username = cleanName;
             appState.users[key].password = passVal;
+            appState.users[key].ownerVerified = false;
           }
           appState.currentUser = key;
           safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
           safeWriteStorage(STORAGE_KEYS.CURRENT_USER, key);
-          publishAccountsRegistryToDevices(null, `Akun "${cleanName}" terdaftar/aktif di Room.`);
+          publishAccountsRegistryToDevices(null, `Akun "${cleanName}" aktif.`);
           closeAuthModal();
           renderAll();
           showToast(`Akun "${cleanName}" siap dipakai dengan saldo Rp 100.000!`, 'success');
@@ -3308,6 +2821,7 @@
           appState.users[key] = {
             username: cleanName,
             password: passVal,
+            ownerVerified: false,
             portfolio: createDefaultPortfolio(),
             highScore: 0,
             deviceId: getClientDeviceId(),
@@ -3316,7 +2830,7 @@
           appState.currentUser = key;
           safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
           safeWriteStorage(STORAGE_KEYS.CURRENT_USER, key);
-          publishAccountsRegistryToDevices(null, `Akun baru "${cleanName}" masuk ke Room.`);
+          publishAccountsRegistryToDevices(null, `Akun baru "${cleanName}" masuk.`);
           closeAuthModal();
           renderAll();
           showToast(`Akun baru "${cleanName}" dibuat & berhasil masuk!`, 'success');
@@ -3325,12 +2839,13 @@
 
         appState.users[key].username = cleanName;
         appState.users[key].password = passVal;
+        appState.users[key].ownerVerified = false;
         appState.users[key].deviceId = getClientDeviceId();
         appState.users[key].lastSyncedAt = Date.now();
         appState.currentUser = key;
         safeWriteStorage(STORAGE_KEYS.USERS, appState.users);
         safeWriteStorage(STORAGE_KEYS.CURRENT_USER, key);
-        publishAccountsRegistryToDevices(null, `Akun "${cleanName}" aktif di Room.`);
+        publishAccountsRegistryToDevices(null, `Akun "${cleanName}" aktif.`);
         closeAuthModal();
         renderAll();
         showToast(`Selamat datang kembali, ${cleanName}!`, 'success');
@@ -4470,11 +3985,6 @@
       function bindEvents() {
         const openAuthBtn = document.getElementById('openAuthBtn');
         const closeAuthBtn = document.getElementById('closeAuthModalBtn');
-        const openRoomBtn = document.getElementById('openRoomSettingsBtn');
-        const closeRoomBtn = document.getElementById('closeRoomModalBtn');
-        const ownerOpenRoomBtn = document.getElementById('ownerOpenRoomBtn');
-        const saveRoomBtn = document.getElementById('saveRoomSettingsBtn');
-        const reconnectSyncBtn = document.getElementById('reconnectSyncBtn');
         const logoutBtn = document.getElementById('logoutBtn');
         const tabLoginBtn = document.getElementById('tabLoginBtn');
         const tabRegBtn = document.getElementById('tabRegisterBtn');
@@ -4485,25 +3995,6 @@
         }
         if (closeAuthBtn) {
           closeAuthBtn.addEventListener('click', closeAuthModal);
-        }
-        if (openRoomBtn) {
-          openRoomBtn.addEventListener('click', openRoomModal);
-        }
-        if (ownerOpenRoomBtn) {
-          ownerOpenRoomBtn.addEventListener('click', openRoomModal);
-        }
-        if (closeRoomBtn) {
-          closeRoomBtn.addEventListener('click', closeRoomModal);
-        }
-        if (saveRoomBtn) {
-          saveRoomBtn.addEventListener('click', () => saveRoomSettingsAndReconnect(true));
-        }
-        if (reconnectSyncBtn) {
-          reconnectSyncBtn.addEventListener('click', () => {
-            initCrossTabAndCloudSync();
-            updateSyncStatusUI();
-            showToast(`Koneksi Room "${getActiveRoomConfig().roomId}" diperbarui.`, 'info');
-          });
         }
         if (logoutBtn) {
           logoutBtn.addEventListener('click', logoutAccount);
@@ -4526,8 +4017,7 @@
         document.querySelectorAll('[data-demo-user]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const demoName = btn.getAttribute('data-demo-user') || 'Raka';
-            const demoPass = demoName.toLowerCase() === 'zeton' ? 'kingtelkomsel' : 'demo123';
-            loginOrCreateFreeAccount(demoName, demoPass, 'login');
+            loginOrCreateFreeAccount(demoName, 'demo123', 'login');
           });
         });
 
@@ -4624,9 +4114,9 @@
         if (ownerSyncAccountsBtn) {
           ownerSyncAccountsBtn.addEventListener('click', () => {
             if (!isOwnerAccountActive()) return;
-            publishAccountsRegistryToDevices(null, 'Owner mensinkronkan daftar akun lintas perangkat.');
+            publishAccountsRegistryToDevices(null, 'Daftar akun disinkronkan.');
             renderOwnerAccountManager();
-            showToast('Daftar akun disinkronkan ke perangkat lain di Room.', 'info');
+            showToast('Daftar akun disinkronkan.', 'info');
           });
         }
         if (ownerAccountsList) {
@@ -4778,7 +4268,28 @@
 
         window.addEventListener('storage', (ev) => {
           if (!ev || !ev.key) return;
-          if (ev.key === STORAGE_KEYS.DELETED_ACCOUNTS && ev.newValue) {
+          if (ev.key === STORAGE_KEYS.SHARED_MARKET && ev.newValue) {
+            try {
+              const snap = JSON.parse(ev.newValue);
+              if (snap && typeof snap === 'object') {
+                applyRemoteMarketSnapshot({
+                  ...snap,
+                  stocks: safeReadStorage(STORAGE_KEYS.STOCKS, appState.stocks),
+                });
+              }
+            } catch (err) {
+              // Abaikan parse error shared market
+            }
+          } else if (ev.key === STORAGE_KEYS.SHARED_ACCOUNTS && ev.newValue) {
+            try {
+              const accPayload = JSON.parse(ev.newValue);
+              if (accPayload && typeof accPayload === 'object') {
+                applyRemoteAccountsRegistry(accPayload);
+              }
+            } catch (err) {
+              // Abaikan parse error shared accounts
+            }
+          } else if (ev.key === STORAGE_KEYS.DELETED_ACCOUNTS && ev.newValue) {
             try {
               const delMap = JSON.parse(ev.newValue);
               if (delMap && typeof delMap === 'object') {
@@ -4787,7 +4298,7 @@
                     k,
                     delMap[k] && delMap[k].reason
                       ? delMap[k].reason
-                      : `Akun "${k}" telah dihapus oleh owner (zeton).`
+                      : `Akun "${k}" telah dihapus oleh owner.`
                   );
                 });
               }
